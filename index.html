@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>D.A Booth — Korean 4-Cut Web Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF6F1;
+      --card: #FFFFFF;
+      --border: #E8E0D5;
+      --text: #2C2523;
+      --muted: #7C706B;
+      --accent: #E8A0BF;
+      --accent-dark: #D17FA4;
+      --accent-soft: #FCEEF4;
+      --shadow: 0 10px 30px rgba(44, 37, 35, 0.06);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px 24px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #F3B0C3, #CBAACB);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .camera-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #1B1817;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      transition: filter 0.2s ease;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 96px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.2);
+      z-index: 10;
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 0.15s ease;
+    }
+
+    .flash.active {
+      opacity: 0.95;
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      z-index: 5;
+      backdrop-filter: blur(6px);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #FAF6F1;
+      border-color: #D5C8BA;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #423835;
+      border-color: #423835;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 16px 0 8px;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #8A3A61;
+      font-weight: 600;
+    }
+
+    .swatch-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #E2D9CE;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch.active {
+      transform: scale(1.12);
+      border-color: var(--text);
+    }
+
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #stripCanvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      background: #fff;
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .thumb {
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #F3EEE8;
+      border: 1px dashed #D8CEC2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">D.A</div>
+      <div>
+        <div class="brand-title">D.A Booth</div>
+        <div class="brand-sub">Minimalist Korean 4-Cut Studio</div>
+      </div>
+    </div>
+    <button class="btn" id="btnSwitchCam" type="button">Ganti Kamera</button>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- Kiri: Kamera & Kontrol -->
+      <section class="card">
+        <div class="camera-wrap">
+          <div class="status-pill" id="statusPill">Siap Memulai</div>
+          <video id="video" autoplay playsinline muted></video>
+          <div class="countdown-overlay" id="countdownOverlay">3</div>
+          <div class="flash" id="flash"></div>
+        </div>
+
+        <div class="controls-row">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnStartCam" type="button">Aktifkan Kamera</button>
+            <button class="btn btn-accent" id="btnCapture" type="button" disabled>Mulai Foto Otomatis (4x)</button>
+            <button class="btn" id="btnSingle" type="button" disabled>Ambil 1 Foto</button>
+          </div>
+          <button class="btn" id="btnReset" type="button">Ulangi</button>
+        </div>
+
+        <div class="section-title">Filter Kamera</div>
+        <div class="pill-group" id="filterGroup">
+          <button class="chip active" data-filter="none">Normal</button>
+          <button class="chip" data-filter="brightness(1.08) contrast(0.95) saturate(1.12)">Soft Pink</button>
+          <button class="chip" data-filter="grayscale(100%) contrast(1.12)">B&W Classic</button>
+          <button class="chip" data-filter="sepia(0.28) brightness(1.05) contrast(1.05)">Vintage Cream</button>
+          <button class="chip" data-filter="contrast(1.1) saturate(1.25)">Vivid</button>
+        </div>
+
+        <div class="section-title">Layout Frame</div>
+        <div class="pill-group" id="layoutGroup">
+          <button class="chip active" data-layout="strip">Strip 4-Cut (Vertikal)</button>
+          <button class="chip" data-layout="grid">Grid 2x2</button>
+        </div>
+
+        <div class="section-title">Warna Frame</div>
+        <div class="swatch-group" id="colorGroup">
+          <button class="swatch active" data-color="#FFFFFF" data-text="#2C2523" style="background:#FFFFFF;" title="White"></button>
+          <button class="swatch" data-color="#F7F1E8" data-text="#3B312B" style="background:#F7F1E8;" title="Cream"></button>
+          <button class="swatch" data-color="#FCEEF4" data-text="#6B344E" style="background:#FCEEF4;" title="Pastel Pink"></button>
+          <button class="swatch" data-color="#EFEAF8" data-text="#473866" style="background:#EFEAF8;" title="Pastel Lavender"></button>
+          <button class="swatch" data-color="#E7F1EC" data-text="#2B493B" style="background:#E7F1EC;" title="Sage Mist"></button>
+          <button class="swatch" data-color="#221E1D" data-text="#FFFFFF" style="background:#221E1D;" title="Charcoal"></button>
+        </div>
+
+        <div class="section-title">Stiker & Teks Bawah</div>
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
+          <input type="text" id="captionInput" value="D.A Booth • DudungArtz" maxlength="40" placeholder="Tulis caption..." />
+          <div class="pill-group" id="stickerGroup">
+            <button class="chip active" data-sticker="none">Polos</button>
+            <button class="chip" data-sticker="hearts">♥</button>
+            <button class="chip" data-sticker="stars">✦</button>
+            <button class="chip" data-sticker="flowers">✿</button>
+          </div>
+        </div>
+        <p class="hint">Semua foto diproses langsung di browser Anda (client-side) dan tidak dikirim ke server mana pun.</p>
+      </section>
+
+      <!-- Kanan: Preview & Download -->
+      <aside class="card preview-area">
+        <div class="thumbs" id="thumbs">
+          <div class="thumb">1</div>
+          <div class="thumb">2</div>
+          <div class="thumb">3</div>
+          <div class="thumb">4</div>
+        </div>
+
+        <canvas id="stripCanvas" width="420" height="1180"></canvas>
+
+        <div style="display:flex; gap:8px; width:100%;">
+          <button class="btn btn-primary" id="btnDownload" type="button" style="flex:1;" disabled>Download PNG</button>
+          <button class="btn" id="btnShare" type="button" disabled>Bagikan</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>© 2026 D.A Booth by DudungArtz • Client-Side Web Photobooth</footer>
+
+  <script>
+    const video = document.getElementById('video');
+    const statusPill = document.getElementById('statusPill');
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const flash = document.getElementById('flash');
+    const stripCanvas = document.getElementById('stripCanvas');
+    const ctx = stripCanvas.getContext('2d');
+    const thumbsEl = document.getElementById('thumbs');
+
+    const btnStartCam = document.getElementById('btnStartCam');
+    const btnSwitchCam = document.getElementById('btnSwitchCam');
+    const btnCapture = document.getElementById('btnCapture');
+    const btnSingle = document.getElementById('btnSingle');
+    const btnReset = document.getElementById('btnReset');
+    const btnDownload = document.getElementById('btnDownload');
+    const btnShare = document.getElementById('btnShare');
+    const captionInput = document.getElementById('captionInput');
+
+    let stream = null;
+    let facingMode = 'user';
+    let photos = [];
+    let currentFilter = 'none';
+    let currentLayout = 'strip';
+    let frameColor = '#FFFFFF';
+    let frameTextColor = '#2C2523';
+    let currentSticker = 'none';
+    let isBusy = false;
+
+    async function startCamera() {
+      try {
+        if (stream) {
+          stream.getTracks().forEach(t => t.stop());
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'none';
+        statusPill.textContent = 'Kamera Aktif';
+        btnCapture.disabled = false;
+        btnSingle.disabled = false;
+        btnStartCam.textContent = 'Restart Kamera';
+      } catch (err) {
+        statusPill.textContent = 'Izin Kamera Ditolak';
+        alert('Tidak dapat mengakses kamera. Pastikan Anda membuka link HTTPS dan memberikan izin kamera di browser.');
+      }
+    }
+
+    btnStartCam.addEventListener('click', startCamera);
+    btnSwitchCam.addEventListener('click', () => {
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      if (stream) startCamera();
+    });
+
+    function runCountdown(seconds = 3) {
+      return new Promise(resolve => {
+        let count = seconds;
+        countdownOverlay.style.display = 'flex';
+        countdownOverlay.textContent = count;
+        const timer = setInterval(() => {
+          count--;
+          if (count <= 0) {
+            clearInterval(timer);
+            countdownOverlay.style.display = 'none';
+            resolve();
+          } else {
+            countdownOverlay.textContent = count;
+          }
+        }, 1000);
+      });
+    }
+
+    function takeSnapshot() {
+      flash.classList.add('active');
+      setTimeout(() => flash.classList.remove('active'), 160);
+
+      const off = document.createElement('canvas');
+      const w = video.videoWidth || 640;
+      const h = video.videoHeight || 480;
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+
+      octx.filter = currentFilter;
+      if (facingMode === 'user') {
+        octx.translate(w, 0);
+        octx.scale(-1, 1);
+      }
+      octx.drawImage(video, 0, 0, w, h);
+
+      return off.toDataURL('image/png');
+    }
+
+    async function captureSequence() {
+      if (isBusy || !stream) return;
+      isBusy = true;
+      btnCapture.disabled = true;
+      btnSingle.disabled = true;
+      photos = [];
+      updateThumbs();
+
+      for (let i = 0; i < 4; i++) {
+        statusPill.textContent = `Bersiap Foto ${i + 1} / 4`;
+        await runCountdown(3);
+        const dataUrl = takeSnapshot();
+        photos.push(dataUrl);
+        updateThumbs();
+        await renderStrip();
+      }
+
+      statusPill.textContent = 'Selesai! Siap Diunduh';
+      btnDownload.disabled = false;
+      btnShare.disabled = !navigator.share;
+      btnCapture.disabled = false;
+      btnSingle.disabled = false;
+      isBusy = false;
+    }
+
+    async function captureSingle() {
+      if (isBusy || !stream || photos.length >= 4) return;
+      isBusy = true;
+      btnCapture.disabled = true;
+      btnSingle.disabled = true;
+      statusPill.textContent = `Foto ${photos.length + 1} / 4`;
+      await runCountdown(3);
+      photos.push(takeSnapshot());
+      updateThumbs();
+      await renderStrip();
+
+      if (photos.length === 4) {
+        statusPill.textContent = '4 Foto Lengkap!';
+        btnDownload.disabled = false;
+        btnShare.disabled = !navigator.share;
+      } else {
+        statusPill.textContent = `${photos.length} / 4 Terambil`;
+      }
+      btnCapture.disabled = false;
+      btnSingle.disabled = photos.length >= 4;
+      isBusy = false;
+    }
+
+    btnCapture.addEventListener('click', captureSequence);
+    btnSingle.addEventListener('click', captureSingle);
+
+    btnReset.addEventListener('click', () => {
+      photos = [];
+      updateThumbs();
+      renderStrip();
+      btnDownload.disabled = true;
+      btnShare.disabled = true;
+      if (stream) {
+        btnSingle.disabled = false;
+        statusPill.textContent = 'Kamera Aktif';
+      }
+    });
+
+    function updateThumbs() {
+      thumbsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const div = document.createElement('div');
+        div.className = 'thumb';
+        if (photos[i]) {
+          const img = document.createElement('img');
+          img.src = photos[i];
+          div.appendChild(img);
+        } else {
+          div.textContent = i + 1;
+        }
+        thumbsEl.appendChild(div);
+      }
+    }
+
+    function loadImage(src) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.src = src;
+      });
+    }
+
+    function drawStickerOverlay(x, y, w, h) {
+      if (currentSticker === 'none') return;
+      ctx.save();
+      ctx.font = '24px sans-serif';
+      const symbol = currentSticker === 'hearts' ? '♥' : currentSticker === 'stars' ? '✦' : '✿';
+      ctx.fillStyle = frameColor === '#221E1D' ? '#F3B0C3' : '#E8A0BF';
+      ctx.fillText(symbol, x + 12, y + 28);
+      ctx.fillText(symbol, x + w - 30, y + h - 14);
+      ctx.restore();
+    }
+
+    async function renderStrip() {
+      const pad = 28;
+      const gap = 18;
+      const footerH = 100;
+
+      if (currentLayout === 'strip') {
+        const imgW = 364;
+        const imgH = 273;
+        stripCanvas.width = imgW + pad * 2;
+        stripCanvas.height = pad + (imgH * 4) + (gap * 3) + footerH;
+
+        ctx.fillStyle = frameColor;
+        ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
+
+        for (let i = 0; i < 4; i++) {
+          const x = pad;
+          const y = pad + i * (imgH + gap);
+          if (photos[i]) {
+            const img = await loadImage(photos[i]);
+            ctx.drawImage(img, x, y, imgW, imgH);
+            drawStickerOverlay(x, y, imgW, imgH);
+          } else {
+            ctx.fillStyle = frameColor === '#221E1D' ? '#332D2C' : '#EFEAE3';
+            ctx.fillRect(x, y, imgW, imgH);
+          }
+        }
+      } else {
+        const imgW = 360;
+        const imgH = 270;
+        stripCanvas.width = pad * 2 + imgW * 2 + gap;
+        stripCanvas.height = pad + imgH * 2 + gap + footerH;
+
+        ctx.fillStyle = frameColor;
+        ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
+
+        for (let i = 0; i < 4; i++) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = pad + col * (imgW + gap);
+          const y = pad + row * (imgH + gap);
+          if (photos[i]) {
+            const img = await loadImage(photos[i]);
+            ctx.drawImage(img, x, y, imgW, imgH);
+            drawStickerOverlay(x, y, imgW, imgH);
+          } else {
+            ctx.fillStyle = frameColor === '#221E1D' ? '#332D2C' : '#EFEAE3';
+            ctx.fillRect(x, y, imgW, imgH);
+          }
+        }
+      }
+
+      // Footer text
+      ctx.fillStyle = frameTextColor;
+      ctx.textAlign = 'center';
+      ctx.font = '600 22px "Playfair Display", Georgia, serif';
+      ctx.fillText(captionInput.value || 'D.A Booth • DudungArtz', stripCanvas.width / 2, stripCanvas.height - 54);
+      ctx.font = '400 13px "DM Sans", sans-serif';
+      ctx.globalAlpha = 0.7;
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      ctx.fillText(dateStr, stripCanvas.width / 2, stripCanvas.height - 28);
+      ctx.globalAlpha = 1;
+    }
+
+    // Event pilihan filter, layout, warna, stiker
+    document.querySelectorAll('#filterGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#filterGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        video.style.filter = currentFilter;
+      });
+    });
+
+    document.querySelectorAll('#layoutGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#layoutGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLayout = btn.dataset.layout;
+        renderStrip();
+      });
+    });
+
+    document.querySelectorAll('#colorGroup .swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#colorGroup .swatch').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        frameColor = btn.dataset.color;
+        frameTextColor = btn.dataset.text;
+        renderStrip();
+      });
+    });
+
+    document.querySelectorAll('#stickerGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#stickerGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSticker = btn.dataset.sticker;
+        renderStrip();
+      });
+    });
+
+    captionInput.addEventListener('input', renderStrip);
+
+    btnDownload.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `da-booth-${Date.now()}.png`;
+      link.href = stripCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    btnShare.addEventListener('click', async () => {
+      if (!navigator.share) return;
+      stripCanvas.toBlob(async blob => {
+        const file = new File([blob], 'da-booth.png', { type: 'image/png' });
+        try {
+          await navigator.share({ files: [file], title: 'D.A Booth Photo' });
+        } catch (e) {}
+      });
+    });
+
+    renderStrip();
+  </script>
+</body>
+</html>
