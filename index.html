@@ -3,24 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>D.A Booth — Custom Korean 4-Cut Studio</title>
+  <title>D.A Booth v3 — DudungArtz Self Photo Booth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #FAF6F1;
+      --bg-blush: #FBF1F6;
       --card: #FFFFFF;
       --card-soft: #FDFBF8;
-      --border: #E8E0D5;
+      --border: #E8DFD5;
       --text: #2C2523;
       --muted: #7C706B;
-      --accent: #E8A0BF;
-      --accent-dark: #D17FA4;
-      --accent-soft: #FCEEF4;
-      --lav: #CBAACB;
-      --shadow: 0 10px 30px rgba(44, 37, 35, 0.06);
-      --radius: 20px;
+      --pink: #EC7DA8;
+      --pink-soft: #FCECF3;
+      --purple: #7E4D9E;
+      --purple-soft: #F2ECF8;
+      --grad-brand: linear-gradient(135deg, #F08BB4 0%, #B069B6 55%, #7E4D9E 100%);
+      --grad-soft: linear-gradient(135deg, #FCEEF4 0%, #F1EAF9 100%);
+      --shadow: 0 12px 36px rgba(44, 37, 35, 0.07);
+      --shadow-sm: 0 4px 14px rgba(44, 37, 35, 0.05);
+      --radius: 22px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -30,297 +35,251 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(240, 168, 200, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(183, 152, 224, 0.20), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(247, 226, 205, 0.35), transparent 44%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
+    /* Ambient Animated Blobs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.42;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 320px; height: 320px; background: #F8C4DA; top: -80px; left: -60px; animation-duration: 18s; }
+    .blob-2 { width: 280px; height: 280px; background: #D8C4F2; top: 38%; right: -70px; animation-duration: 21s; animation-delay: -5s; }
+    .blob-3 { width: 260px; height: 260px; background: #F9E5C9; bottom: -60px; left: 26%; animation-duration: 15s; animation-delay: -9s; }
+
+    @keyframes drift {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(28px, -22px) scale(1.08); }
+      100% { transform: translate(-20px, 24px) scale(0.95); }
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Header */
     header {
-      padding: 14px 22px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 60;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(232, 223, 213, 0.85);
+      padding: 10px 20px;
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 12px;
+      text-align: left;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .brand:hover { transform: scale(1.03); }
+
+    .brand-logo {
+      height: 44px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(126, 77, 158, 0.22));
     }
 
-    .brand-badge {
-      background: linear-gradient(135deg, #F3B0C3, #CBAACB);
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 7px 10px;
-      border-radius: 11px;
-      letter-spacing: 0.6px;
-      box-shadow: 0 4px 12px rgba(232, 160, 191, 0.35);
-    }
-
-    .brand-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    main {
-      flex: 1;
-      max-width: 1220px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px 16px 40px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 940px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-      .preview-card {
-        position: static !important;
-      }
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .preview-card {
-      position: sticky;
-      top: 84px;
-    }
-
-    /* Camera Stage */
-    .camera-stage {
-      display: flex;
-      justify-content: center;
-      background: #171413;
-      border-radius: 16px;
-      overflow: hidden;
-      padding: 0;
-    }
-
-    .camera-wrap {
-      position: relative;
-      width: 100%;
-      max-height: 62vh;
-      aspect-ratio: 4 / 3;
-      background: #1B1817;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto;
-      transition: aspect-ratio 0.2s ease;
-    }
-
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-      transition: filter 0.15s ease;
-    }
-
-    .live-tint {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0;
-      transition: background 0.15s ease, opacity 0.15s ease;
-    }
-
-    .live-vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 3;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .camera-placeholder {
-      position: absolute;
-      inset: 0;
+    .brand-meta {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #DDD5CE;
-      text-align: center;
-      padding: 20px;
-      gap: 10px;
-      z-index: 4;
-      background: radial-gradient(circle at center, #2B2523 0%, #171413 100%);
+      border-left: 1.5px solid var(--border);
+      padding-left: 10px;
     }
-
-    .camera-placeholder svg {
-      opacity: 0.65;
-    }
-
-    .countdown-overlay {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 96px;
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
       font-weight: 700;
-      color: #fff;
-      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
-      background: rgba(0, 0, 0, 0.22);
-      z-index: 15;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
     }
 
-    .flash {
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 25;
-      transition: opacity 0.12s ease;
+    /* Stepper Bar */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #F4EEE8;
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 223, 213, 0.8);
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
     }
+    .stepper::-webkit-scrollbar { display: none; }
 
-    .flash.active {
-      opacity: 0.96;
-    }
-
-    .status-pill {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(20, 17, 16, 0.65);
-      color: #fff;
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
       font-size: 12px;
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
-      z-index: 10;
-      backdrop-filter: blur(8px);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.28s var(--ease-spring);
     }
-
-    .ratio-badge {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
+    .step-btn .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(124, 112, 107, 0.16);
+      color: var(--muted);
       font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      z-index: 10;
-      backdrop-filter: blur(8px);
-    }
-
-    /* Alert Toast */
-    .alert-box {
-      display: none;
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: #FFF2F5;
-      border: 1px solid #F1C5D3;
-      color: #822F4F;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-
-    .alert-box.show {
-      display: block;
-    }
-
-    .alert-box.info {
-      background: #F4F9F6;
-      border-color: #C7DDD0;
-      color: #2A543E;
-    }
-
-    /* Controls Bar */
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .controls-left {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .mini-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 12.5px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .inline-ctrl {
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      color: var(--muted);
-      font-weight: 500;
-      cursor: pointer;
+      justify-content: center;
+      transition: all 0.28s var(--ease-spring);
+    }
+    .step-btn:hover { color: var(--text); }
+    .step-btn.done .step-num {
+      background: #E8D5EE;
+      color: var(--purple);
+    }
+    .step-btn.active {
+      background: #FFFFFF;
+      color: var(--purple);
+      box-shadow: 0 3px 10px rgba(126, 77, 158, 0.14);
+    }
+    .step-btn.active .step-num {
+      background: var(--grad-brand);
+      color: #fff;
     }
 
-    .inline-ctrl select {
+    @media (max-width: 820px) {
+      .header-inner { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .brand-logo { height: 36px; }
+      .stepper { width: 100%; justify-content: space-between; }
+      .step-btn { padding: 6px 8px; font-size: 11px; }
+      .step-label { display: none; }
+      .step-btn.active .step-label { display: inline; }
+    }
+
+    /* Main Container & Animated Multi-Page */
+    main {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+    }
+    .page.active {
+      display: block;
+      animation: pageEnter 0.45s var(--ease-spring) both;
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.988); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-9px); }
+    }
+
+    @keyframes floatTilt {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50%      { transform: rotate(-2deg) translateY(-10px); }
+    }
+
+    @keyframes bounceIn {
+      0%   { opacity: 0; transform: scale(0.75); }
+      65%  { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes countPop {
+      0%   { opacity: 0; transform: scale(0.5); }
+      35%  { opacity: 1; transform: scale(1.12); }
+      85%  { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.92); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 8px 26px rgba(236, 125, 168, 0.34); }
+      50%      { box-shadow: 0 12px 34px rgba(126, 77, 158, 0.42); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px 6px;
-      font-family: inherit;
-      font-size: 12px;
-      background: #fff;
-      color: var(--text);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
     }
 
     /* Buttons */
@@ -329,55 +288,56 @@
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 9px 14px;
-      border-radius: 12px;
+      padding: 10px 16px;
+      border-radius: 13px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      gap: 7px;
+      transition: all 0.2s var(--ease-spring);
+      white-space: nowrap;
     }
-
     .btn:hover:not(:disabled) {
       background: #FAF6F1;
-      border-color: #D5C8BA;
+      border-color: #D2C3B4;
+      transform: translateY(-1px);
     }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 9px;
-    }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-lg { padding: 13px 26px; font-size: 15px; border-radius: 15px; }
 
     .btn-primary {
       background: var(--text);
       color: #fff;
       border-color: var(--text);
     }
+    .btn-primary:hover:not(:disabled) { background: #433936; border-color: #433936; }
 
-    .btn-primary:hover:not(:disabled) {
-      background: #443A37;
-      border-color: #443A37;
-    }
-
-    .btn-accent {
-      background: linear-gradient(135deg, #EA9FC0, #D98FB2);
+    .btn-brand {
+      background: var(--grad-brand);
       color: #fff;
-      border-color: #DF94B7;
+      border: none;
+      box-shadow: 0 8px 22px rgba(212, 114, 168, 0.32);
     }
+    .btn-brand:hover:not(:disabled) {
+      filter: brightness(1.04);
+      box-shadow: 0 12px 28px rgba(126, 77, 158, 0.38);
+      transform: translateY(-2px);
+    }
+    .btn-brand.pulse { animation: pulseGlow 2.8s ease-in-out infinite; }
 
-    .btn-accent:hover:not(:disabled) {
-      filter: brightness(0.95);
+    .btn-soft {
+      background: var(--pink-soft);
+      color: #822F57;
+      border-color: #F2C9DB;
     }
+    .btn-soft:hover:not(:disabled) { background: #F8DFEA; border-color: #E5AFC6; }
 
     .btn-danger {
       color: #A03A52;
@@ -385,152 +345,763 @@
       background: #FFF6F8;
     }
 
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #F4EFE9;
-      padding: 5px;
-      border-radius: 14px;
-      margin-top: 16px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 9px 10px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(44, 37, 35, 0.08);
-    }
-
-    .tab-panel {
-      display: none;
-      padding-top: 14px;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .section-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--muted);
-      margin: 14px 0 8px;
+    .page-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
     }
 
-    .section-title:first-child {
-      margin-top: 0;
+    .page-heading {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .page-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--purple);
+      background: var(--purple-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .page-heading h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 3.5vw, 32px);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .page-heading p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
-    .pill-group {
+    /* =====================================================
+       PAGE 1: WELCOME / START SCREEN
+    ===================================================== */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+      padding: 36px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 860px) {
+      .welcome-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 28px 20px;
+      }
+      .welcome-actions, .welcome-features { justify-content: center; }
+    }
+
+    .hero-logo-wrap {
+      display: inline-block;
+      margin-bottom: 14px;
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    .hero-logo {
+      max-width: min(330px, 78vw);
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(126, 77, 158, 0.28));
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--grad-soft);
+      border: 1px solid #EBD4EA;
+      color: var(--purple);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .welcome-title span {
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .welcome-desc {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 490px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 860px) { .welcome-desc { margin-left: auto; margin-right: auto; } }
+
+    .welcome-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .welcome-features {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
+    }
+    .feat-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: #FAF6F1;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
     }
 
+    /* Animated 4-cut Strip Showcase on Welcome */
+    .showcase-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+    }
+    .mock-strip {
+      width: 178px;
+      background: #FFFFFF;
+      border: 1px solid #ECE3DC;
+      border-radius: 12px;
+      padding: 12px 12px 22px;
+      box-shadow: 0 22px 48px rgba(44, 37, 35, 0.14);
+      animation: floatTilt 5s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+    }
+    .mock-strip-2 {
+      position: absolute;
+      width: 162px;
+      background: linear-gradient(180deg, #FCEEF4 0%, #EFEAF8 100%);
+      transform: rotate(9deg) translate(68px, 16px);
+      z-index: 1;
+      opacity: 0.94;
+      animation: floatSlow 6s ease-in-out infinite reverse;
+      border-radius: 12px;
+      padding: 10px 10px 20px;
+      box-shadow: 0 18px 36px rgba(126, 77, 158, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+    .mock-shot {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .ms1 { background: linear-gradient(135deg, #F8BBD0, #E1BEE7); }
+    .ms2 { background: linear-gradient(135deg, #FFE0B2, #F8BBD0); }
+    .ms3 { background: linear-gradient(135deg, #C8E6C9, #BBDEFB); }
+    .ms4 { background: linear-gradient(135deg, #D1C4E9, #F48FB1); }
+    .mock-footer {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--purple);
+      margin-top: 4px;
+    }
+    .sparkle-float {
+      position: absolute;
+      font-size: 22px;
+      color: var(--pink);
+      animation: floatSlow 3.4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .sf-1 { top: 18px; left: 16%; }
+    .sf-2 { bottom: 26px; right: 10%; color: var(--purple); animation-delay: -1.4s; font-size: 18px; }
+    .sf-3 { top: 44%; left: 6%; color: #E5B26B; animation-delay: -2.2s; font-size: 16px; }
+
+    /* =====================================================
+       PAGE 2: LAYOUT & SETUP
+    ===================================================== */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .layout-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.24s var(--ease-spring);
+      text-align: center;
+    }
+    .layout-card:hover {
+      border-color: #DFB5D0;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(126, 77, 158, 0.10);
+    }
+    .layout-card.active {
+      border-color: var(--pink);
+      background: var(--grad-soft);
+      box-shadow: 0 12px 26px rgba(236, 125, 168, 0.22);
+    }
+    .wireframe {
+      width: 68px;
+      height: 106px;
+      background: #F6F0EA;
+      border: 1px solid #DFD4C8;
+      border-radius: 7px;
+      padding: 6px 6px 14px;
+      display: grid;
+      gap: 4px;
+    }
+    .layout-card.active .wireframe {
+      background: #FFFFFF;
+      border-color: #E7B7CE;
+    }
+    .wf-cell {
+      background: linear-gradient(135deg, #F5BBD2, #D5B8EC);
+      border-radius: 3px;
+    }
+    .wf-strip4 { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+    .wf-strip3 { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+    .wf-strip2 { grid-template-columns: 1fr; grid-template-rows: repeat(2, 1fr); }
+    .wf-grid2x2 { width: 88px; height: 92px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+    .wf-grid2x3 { width: 84px; height: 106px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+    .wf-polaroid { width: 86px; height: 98px; padding: 7px 7px 22px; grid-template-columns: 1fr; grid-template-rows: 1fr; }
+
+    .layout-card .lc-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .layout-card .lc-sub { font-size: 11px; color: var(--muted); }
+
+    .setup-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
-      padding: 6px 11px;
+      padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-
-    .chip:hover {
-      border-color: #D4C5B4;
-    }
-
+    .chip:hover { border-color: #D2C0B2; }
     .chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #823359;
-      font-weight: 600;
+      background: var(--pink-soft);
+      border-color: var(--pink);
+      color: #822F57;
     }
 
-    /* Filter Grid */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .inline-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .inline-ctrl input[type="checkbox"] { accent-color: var(--purple); width: 15px; height: 15px; cursor: pointer; }
+
+    /* =====================================================
+       PAGE 3: CAMERA BOOTH SESSION
+    ===================================================== */
+    .booth-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .booth-grid { grid-template-columns: 1fr; } }
+
+    .camera-stage {
+      background: #171316;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    .camera-wrap {
+      position: relative;
+      width: 100%;
+      max-height: 60vh;
+      aspect-ratio: 4 / 3;
+      background: #1E191C;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: aspect-ratio 0.25s var(--ease-spring);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      transition: filter 0.16s ease;
+    }
+
+    .live-tint, .live-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, background 0.16s ease;
+    }
+    .live-tint { z-index: 2; }
+    .live-vignette { z-index: 3; }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      color: #EAE1DA;
+      background: radial-gradient(circle at center, #2D242B 0%, #171316 100%);
+    }
+
+    .status-pill, .ratio-badge {
+      position: absolute;
+      top: 12px;
+      z-index: 12;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      color: #fff;
+    }
+    .status-pill { left: 12px; background: rgba(20, 16, 19, 0.68); display: inline-flex; align-items: center; gap: 6px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #A39A9E; }
+    .status-dot.live { background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
+    .status-dot.busy { background: #F472B6; box-shadow: 0 0 8px #F472B6; }
+    .ratio-badge { right: 12px; background: rgba(255, 255, 255, 0.18); }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(18, 13, 18, 0.28);
+      z-index: 20;
+    }
+    .countdown-ring {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(236, 125, 168, 0.28);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 74px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 40px rgba(236, 125, 168, 0.5);
+    }
+    .countdown-ring.pop {
+      animation: countPop 0.95s var(--ease-spring) both;
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.12s ease;
+    }
+    .flash.active { opacity: 0.96; }
+
+    .quick-filter-ribbon {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 2px 4px;
+      scrollbar-width: thin;
+    }
+    .quick-filter-ribbon .chip { flex-shrink: 0; font-size: 12px; padding: 6px 11px; }
+
+    .cam-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .cam-controls-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Filmstrip Tray on Camera Page */
+    .tray-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .tray-slot {
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      background: #F4EFE9;
+      border: 1.5px dashed #D7CBBF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s var(--ease-spring);
+    }
+    .tray-slot:hover { border-color: var(--pink); }
+    .tray-slot.filled { border-style: solid; border-color: #E3D3DF; animation: bounceIn 0.4s var(--ease-spring); }
+    .tray-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tray-num {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(20, 16, 19, 0.62);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .tray-retake {
+      position: absolute;
+      inset: 0;
+      background: rgba(44, 37, 35, 0.48);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .tray-slot.filled:hover .tray-retake { opacity: 1; }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #F1E9E2;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad-brand);
+      border-radius: 999px;
+      transition: width 0.35s var(--ease-spring);
+    }
+
+    /* Alert Toast */
+    .alert-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #FFF2F5;
+      border: 1px solid #F1C5D3;
+      color: #822F4F;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .alert-box.show { display: block; animation: pageEnter 0.25s ease; }
+    .alert-box.info { background: #F4F9F6; border-color: #C7DDD0; color: #2A543E; }
+
+    /* =====================================================
+       PAGE 4 & 5: EDITOR / CUSTOMIZER TWO-COLUMN LAYOUT
+    ===================================================== */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .sticky-preview { position: static !important; }
+    }
+
+    .sticky-preview { position: sticky; top: 82px; }
+
+    .canvas-shell {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: repeating-conic-gradient(#F3EDE6 0% 25%, #FAF7F3 0% 50%) 50% / 16px 16px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .edit-canvas-box {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      max-width: 100%;
+    }
+
+    #editCanvas, #stripCanvas {
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 14px 34px rgba(44, 37, 35, 0.14);
+      background: #fff;
+    }
+    #editCanvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    #editCanvas:active { cursor: grabbing; }
+
+    #slotHighlight {
+      position: absolute;
+      pointer-events: none;
+      border: 2.5px dashed #EC7DA8;
+      box-shadow: 0 0 0 3px rgba(236, 125, 168, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      border-radius: 6px;
+      transition: left 0.12s ease, top 0.12s ease, width 0.12s ease, height 0.12s ease;
+      display: none;
+    }
+    #slotHighlightLabel {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--grad-brand);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1.4;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(126, 77, 158, 0.35);
+    }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sub-Tabs inside Right Panel */
+    .tabs {
+      display: flex;
+      gap: 5px;
+      background: #F4EFE9;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--purple);
+      box-shadow: 0 2px 8px rgba(126, 77, 158, 0.10);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: pageEnter 0.25s ease; }
+
+    /* Slot Selector Chips */
+    .slot-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .slot-tab {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .slot-tab.active {
+      border-color: var(--pink);
+      background: var(--grad-soft);
+      color: var(--purple);
+    }
+
+    /* Filter Grid with Live Photo Thumbnails */
+    .filter-cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-      gap: 7px;
-      max-height: 220px;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      max-height: 295px;
       overflow-y: auto;
-      padding-right: 4px;
+      padding: 2px 4px 4px 2px;
     }
-
     .filter-chip {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 5px;
-      padding: 8px 6px;
-      border: 1px solid var(--border);
+      padding: 6px;
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       background: #fff;
       cursor: pointer;
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--text);
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
       text-align: center;
+      overflow: hidden;
     }
-
-    .filter-chip:hover {
-      border-color: #D4C5B4;
-      transform: translateY(-1px);
-    }
-
+    .filter-chip:hover { border-color: #DAB4CE; transform: translateY(-1px); }
     .filter-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #823359;
+      border-color: var(--pink);
+      background: var(--pink-soft);
+      color: var(--purple);
+      box-shadow: 0 4px 12px rgba(236, 125, 168, 0.22);
     }
-
-    .filter-swatch {
+    .filter-thumb {
       width: 100%;
-      height: 26px;
+      aspect-ratio: 4 / 3;
       border-radius: 7px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .filter-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .filter-thumb-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
     }
 
-    /* Sliders & Forms */
+    /* Sliders & Inputs */
+    .sub-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
     .slider-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px 14px;
     }
-
-    @media (max-width: 560px) {
-      .slider-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 540px) { .slider-grid { grid-template-columns: 1fr; } }
 
     .slider-item {
       display: flex;
@@ -539,22 +1110,17 @@
       font-size: 12px;
       color: var(--muted);
     }
-
     .slider-item label {
       display: flex;
       justify-content: space-between;
       font-weight: 600;
       color: var(--text);
     }
-
-    .slider-item span.val {
-      color: var(--muted);
-      font-weight: 500;
-    }
+    .slider-item span.val { color: var(--purple); font-weight: 700; font-size: 11.5px; }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--accent-dark);
+      accent-color: var(--purple);
       cursor: pointer;
     }
 
@@ -563,27 +1129,11 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+    @media (max-width: 540px) { .field-row { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text); }
 
-    @media (max-width: 560px) {
-      .field-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    input[type="text"],
-    select.input-select {
+    input[type="text"], select.input-select {
       width: 100%;
       padding: 8px 11px;
       border-radius: 10px;
@@ -594,11 +1144,7 @@
       background: #fff;
       outline: none;
     }
-
-    input[type="text"]:focus,
-    select.input-select:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus, select.input-select:focus { border-color: var(--pink); }
 
     .color-input-wrap {
       display: flex;
@@ -611,7 +1157,6 @@
       font-size: 12px;
       color: var(--muted);
     }
-
     input[type="color"] {
       -webkit-appearance: none;
       appearance: none;
@@ -623,52 +1168,25 @@
       background: transparent;
       padding: 0;
     }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0,0,0,0.14); border-radius: 6px; }
 
-    input[type="color"]::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    input[type="color"]::-webkit-color-swatch {
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      border-radius: 6px;
-    }
-
-    .swatch-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .swatch-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .swatch {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 2px solid #E2D9CE;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-
     .swatch.active {
-      transform: scale(1.14);
+      transform: scale(1.15);
       border-color: var(--text);
       box-shadow: 0 0 0 2px #fff inset;
     }
 
-    .sub-box {
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .saved-templates {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
-    }
-
+    .saved-templates { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .template-pill {
       display: inline-flex;
       align-items: center;
@@ -679,1942 +1197,780 @@
       padding: 4px 10px 4px 12px;
       font-size: 12px;
     }
-
     .template-pill button.load-tpl {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
+      border: none; background: transparent; font-family: inherit;
+      font-weight: 600; color: var(--text); cursor: pointer;
     }
-
     .template-pill button.del-tpl {
-      border: none;
-      background: #F4E6EC;
-      color: #933555;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      font-size: 11px;
-      cursor: pointer;
-      line-height: 1;
+      border: none; background: #F4E6EC; color: #933555;
+      width: 18px; height: 18px; border-radius: 50%; font-size: 11px;
+      cursor: pointer; line-height: 1;
     }
 
-    /* Preview Right Side */
-    .preview-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .thumbs {
+    .action-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1.4fr 0.8fr 0.8fr;
       gap: 8px;
       width: 100%;
+      margin-top: 12px;
     }
-
-    .thumb {
-      aspect-ratio: 4 / 3;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #F3EEE8;
-      border: 1px dashed #D5CABD;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      position: relative;
-      transition: all 0.15s ease;
-    }
-
-    .thumb:hover {
-      border-color: var(--accent);
-    }
-
-    .thumb.filled {
-      border-style: solid;
-      border-color: #DFD5C9;
-    }
-
-    .thumb img {
+    .action-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+      margin-top: 8px;
     }
 
-    .thumb .thumb-badge {
-      position: absolute;
-      bottom: 3px;
-      right: 3px;
-      background: rgba(0, 0, 0, 0.58);
-      color: #fff;
-      font-size: 9px;
-      padding: 1px 5px;
-      border-radius: 5px;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .thumb:hover .thumb-badge {
-      opacity: 1;
-    }
-
-    .canvas-shell {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      background: repeating-conic-gradient(#F2ECE5 0% 25%, #FAF7F3 0% 50%) 50% / 16px 16px;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    #stripCanvas {
-      max-width: 100%;
-      max-height: 62vh;
-      width: auto;
-      height: auto;
-      border-radius: 8px;
-      box-shadow: 0 12px 32px rgba(44, 37, 35, 0.14);
-      background: #fff;
-    }
-
-    .meta-line {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .hint {
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.45;
-      margin-top: 6px;
-    }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 7px; }
 
     footer {
       text-align: center;
-      padding: 16px;
+      padding: 14px 16px 20px;
       font-size: 12px;
       color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Clean Print Styles */
+    @media print {
+      body * { visibility: hidden !important; }
+      #stripCanvas, #stripCanvas * { visibility: visible !important; }
+      #stripCanvas {
+        position: fixed !important;
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        max-height: 96vh !important;
+        max-width: 96vw !important;
+        box-shadow: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- HEADER DENGAN LOGO DUDUNGARTZ & STEPPER 5 HALAMAN -->
   <header>
-    <div class="brand">
-      <div class="brand-badge">D.A</div>
-      <div>
-        <div class="brand-title">D.A Booth</div>
-        <div class="brand-sub">Custom Korean 4-Cut Web Studio</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-sm" id="btnUploadPhotos" type="button">Upload Foto</button>
-      <button class="btn btn-sm" id="btnSwitchCam" type="button">Ganti Kamera</button>
+    <div class="header-inner">
+      <button class="brand" id="btnBrandHome" type="button" title="Kembali ke Halaman Awal">
+        <img id="headerLogoImg" class="brand-logo" alt="DudungArtz Logo" />
+        <div class="brand-meta">
+          <span class="brand-title">D.A Booth</span>
+          <span class="brand-sub">Self Photo Studio • v3</span>
+        </div>
+      </button>
+
+      <nav class="stepper" aria-label="Tahapan Photobooth">
+        <button class="step-btn active" data-goto="welcome" type="button">
+          <span class="step-num">1</span><span class="step-label">Mulai</span>
+        </button>
+        <button class="step-btn" data-goto="layout" type="button">
+          <span class="step-num">2</span><span class="step-label">Layout</span>
+        </button>
+        <button class="step-btn" data-goto="camera" type="button">
+          <span class="step-num">3</span><span class="step-label">Kamera</span>
+        </button>
+        <button class="step-btn" data-goto="edit" type="button">
+          <span class="step-num">4</span><span class="step-label">Edit & Filter</span>
+        </button>
+        <button class="step-btn" data-goto="frame" type="button">
+          <span class="step-num">5</span><span class="step-label">Frame & Hasil</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main>
-    <div class="grid">
-      <!-- Kiri: Kamera & Customizer -->
-      <section class="card">
-        <div class="camera-stage">
-          <div class="camera-wrap" id="cameraWrap">
-            <div class="status-pill" id="statusPill">Siap Memulai</div>
-            <div class="ratio-badge" id="ratioBadge">4:3 • Strip 4</div>
-            <div class="camera-placeholder" id="camPlaceholder">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-              <div style="font-weight:600; font-size:14px;">Klik "Aktifkan Kamera" untuk mulai foto</div>
-              <div style="font-size:12px; opacity:0.75;">Atau tekan "Upload Foto" untuk memakai foto dari galeri HP/PC</div>
+    <!-- =================================================
+         PAGE 1: WELCOME / START SCREEN
+    ================================================== -->
+    <section class="page active" id="page-welcome">
+      <div class="card welcome-grid">
+        <div>
+          <div class="hero-logo-wrap">
+            <img id="heroLogoImg" class="hero-logo" alt="DudungArtz" />
+          </div>
+          <div>
+            <span class="hero-badge">✦ Self Photo Booth Web • Client-Side</span>
+          </div>
+          <h1 class="welcome-title">Abadikan Momen Seru Ala <span>Korean 4-Cut</span></h1>
+          <p class="welcome-desc">
+            Langsung berfoto dari HP atau laptop tanpa instal aplikasi. Dilengkapi <strong>40 filter estetik</strong>,
+            penyesuaian foto manual (zoom, geser & putar), serta custom frame lengkap untuk disimpan ke galeri.
+          </p>
+          <div class="welcome-actions">
+            <button class="btn btn-brand btn-lg pulse" id="btnStartJourney" type="button">Mulai Sesi Foto →</button>
+            <button class="btn btn-lg" id="btnWelcomeUpload" type="button">Upload dari Galeri</button>
+          </div>
+          <div class="welcome-features">
+            <span class="feat-pill">✦ 40 Filter & Fine-Tune</span>
+            <span class="feat-pill">✦ Drag, Zoom & Rotasi Manual</span>
+            <span class="feat-pill">✦ 6 Layout + Custom PNG Frame</span>
+            <span class="feat-pill">✦ 100% Privasi di Perangkat</span>
+          </div>
+        </div>
+
+        <div class="showcase-stage" aria-hidden="true">
+          <span class="sparkle-float sf-1">✦</span>
+          <span class="sparkle-float sf-2">♥</span>
+          <span class="sparkle-float sf-3">✿</span>
+          <div class="mock-strip-2">
+            <div class="mock-shot ms2">☻</div>
+            <div class="mock-shot ms3">✦</div>
+            <div class="mock-shot ms4">♥</div>
+            <div class="mock-shot ms1">✿</div>
+            <div class="mock-footer">D.A Booth</div>
+          </div>
+          <div class="mock-strip">
+            <div class="mock-shot ms1">✌</div>
+            <div class="mock-shot ms2">♥</div>
+            <div class="mock-shot ms3">✦</div>
+            <div class="mock-shot ms4">☺</div>
+            <div class="mock-footer">DudungArtz</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         PAGE 2: PILIH LAYOUT & PERSIAPAN KAMERA
+    ================================================== -->
+    <section class="page" id="page-layout">
+      <div class="page-heading">
+        <span class="page-kicker">Langkah 2 dari 5</span>
+        <h2>Pilih Layout & Rasio Foto</h2>
+        <p>Tentukan gaya cetakan strip yang kamu suka sebelum masuk ke ruang kamera.</p>
+      </div>
+
+      <div class="card">
+        <div class="layout-grid" id="layoutCards">
+          <button class="layout-card active" data-layout="strip4" type="button">
+            <div class="wireframe wf-strip4">
+              <div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div>
             </div>
-            <video id="video" autoplay playsinline muted></video>
-            <div class="live-tint" id="liveTint"></div>
-            <div class="live-vignette" id="liveVignette"></div>
-            <div class="countdown-overlay" id="countdownOverlay">3</div>
-            <div class="flash" id="flash"></div>
-          </div>
-        </div>
+            <div class="lc-name">Strip 4-Cut</div>
+            <div class="lc-sub">4 foto vertikal klasik</div>
+          </button>
 
-        <div class="alert-box" id="alertBox"></div>
-
-        <div class="controls-row">
-          <div class="controls-left">
-            <button class="btn btn-primary" id="btnStartCam" type="button">Aktifkan Kamera</button>
-            <button class="btn btn-accent" id="btnCapture" type="button" disabled>Mulai Otomatis (4x)</button>
-            <button class="btn" id="btnSingle" type="button" disabled>Ambil 1 Foto</button>
-          </div>
-          <button class="btn btn-danger" id="btnReset" type="button">Reset</button>
-        </div>
-
-        <div class="mini-options">
-          <label class="inline-ctrl">
-            Timer:
-            <select id="timerSelect">
-              <option value="2">2 dtk</option>
-              <option value="3" selected>3 dtk</option>
-              <option value="5">5 dtk</option>
-              <option value="10">10 dtk</option>
-            </select>
-          </label>
-          <label class="inline-ctrl">
-            <input type="checkbox" id="mirrorToggle" checked />
-            Mirror Kamera Depan
-          </label>
-          <label class="inline-ctrl">
-            <input type="checkbox" id="soundToggle" checked />
-            Suara Shutter
-          </label>
-        </div>
-
-        <!-- Tab Menu -->
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="tab-filter" type="button">Layout & Filter</button>
-          <button class="tab-btn" data-tab="tab-frame" type="button">Custom Frame</button>
-          <button class="tab-btn" data-tab="tab-text" type="button">Teks & Stiker</button>
-        </div>
-
-        <!-- TAB 1: LAYOUT & FILTER -->
-        <div class="tab-panel active" id="tab-filter">
-          <div class="section-title">Layout Strip Foto</div>
-          <div class="pill-group" id="layoutGroup">
-            <button class="chip active" data-layout="strip4" type="button">Strip 4-Cut</button>
-            <button class="chip" data-layout="strip3" type="button">Strip 3-Cut</button>
-            <button class="chip" data-layout="strip2" type="button">Strip 2-Cut</button>
-            <button class="chip" data-layout="grid2x2" type="button">Grid 2×2</button>
-            <button class="chip" data-layout="polaroid1" type="button">Polaroid (1)</button>
-          </div>
-
-          <div class="section-title">
-            <span>Rasio Foto (Anti Stretch)</span>
-            <span style="font-weight:500; text-transform:none;">Preview otomatis menyesuaikan</span>
-          </div>
-          <div class="pill-group" id="ratioGroup">
-            <button class="chip active" data-ratio="4:3" type="button">4:3 Landscape</button>
-            <button class="chip" data-ratio="1:1" type="button">1:1 Kotak</button>
-            <button class="chip" data-ratio="3:4" type="button">3:4 Portrait</button>
-          </div>
-
-          <div class="section-title">
-            <span>Filter Kamera (<span id="filterCount">20</span> Filter)</span>
-            <span id="activeFilterName" style="font-weight:600; color:var(--accent-dark); text-transform:none;">Normal</span>
-          </div>
-          <div class="filter-grid" id="filterGrid"></div>
-
-          <div class="sub-box">
-            <div class="section-title" style="margin-top:0;">
-              <span>Fine-Tune Filter Manual</span>
-              <button class="btn btn-sm" id="btnResetAdj" type="button">Reset</button>
+          <button class="layout-card" data-layout="strip3" type="button">
+            <div class="wireframe wf-strip3">
+              <div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div>
             </div>
-            <div class="slider-grid">
-              <div class="slider-item">
-                <label>Kecerahan <span class="val" id="valBright">100%</span></label>
-                <input type="range" id="adjBright" min="70" max="140" value="100" />
-              </div>
-              <div class="slider-item">
-                <label>Kontras <span class="val" id="valContrast">100%</span></label>
-                <input type="range" id="adjContrast" min="70" max="145" value="100" />
-              </div>
-              <div class="slider-item">
-                <label>Saturasi <span class="val" id="valSat">100%</span></label>
-                <input type="range" id="adjSat" min="0" max="160" value="100" />
-              </div>
-              <div class="slider-item">
-                <label>Film Grain <span class="val" id="valGrain">0%</span></label>
-                <input type="range" id="adjGrain" min="0" max="20" value="0" />
-              </div>
+            <div class="lc-name">Strip 3-Cut</div>
+            <div class="lc-sub">3 foto vertikal lega</div>
+          </button>
+
+          <button class="layout-card" data-layout="strip2" type="button">
+            <div class="wireframe wf-strip2">
+              <div class="wf-cell"></div><div class="wf-cell"></div>
+            </div>
+            <div class="lc-name">Strip 2-Cut</div>
+            <div class="lc-sub">2 foto estetik couple</div>
+          </button>
+
+          <button class="layout-card" data-layout="grid2x2" type="button">
+            <div class="wireframe wf-grid2x2">
+              <div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div>
+            </div>
+            <div class="lc-name">Grid 2×2</div>
+            <div class="lc-sub">4 foto kotak lebar</div>
+          </button>
+
+          <button class="layout-card" data-layout="grid2x3" type="button">
+            <div class="wireframe wf-grid2x3">
+              <div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div>
+              <div class="wf-cell"></div><div class="wf-cell"></div><div class="wf-cell"></div>
+            </div>
+            <div class="lc-name">Grid 2×3 (6-Cut)</div>
+            <div class="lc-sub">6 pose ramai-ramai</div>
+          </button>
+
+          <button class="layout-card" data-layout="polaroid1" type="button">
+            <div class="wireframe wf-polaroid">
+              <div class="wf-cell"></div>
+            </div>
+            <div class="lc-name">Polaroid (1)</div>
+            <div class="lc-sub">1 foto besar manis</div>
+          </button>
+        </div>
+
+        <div class="setup-bar">
+          <div>
+            <div class="section-title">Rasio Foto (Anti-Stretch)</div>
+            <div class="pill-group" id="ratioGroup">
+              <button class="chip active" data-ratio="4:3" type="button">4:3 Landscape</button>
+              <button class="chip" data-ratio="1:1" type="button">1:1 Kotak</button>
+              <button class="chip" data-ratio="3:4" type="button">3:4 Portrait</button>
             </div>
           </div>
-          <p class="hint">Filter tetap bisa diubah <strong>setelah</strong> foto diambil tanpa perlu mengulang sesi!</p>
-        </div>
 
-        <!-- TAB 2: CUSTOM FRAME -->
-        <div class="tab-panel" id="tab-frame">
-          <div class="section-title">Warna Preset Cepat</div>
-          <div class="swatch-group" id="presetColorGroup"></div>
-
-          <div class="section-title">Background Frame</div>
-          <div class="pill-group" id="bgModeGroup">
-            <button class="chip active" data-bgmode="solid" type="button">Warna Solid</button>
-            <button class="chip" data-bgmode="gradient" type="button">Gradasi</button>
-            <button class="chip" data-bgmode="image" type="button">Upload Gambar Bg</button>
+          <div>
+            <div class="section-title">Countdown Timer</div>
+            <div class="pill-group" id="timerChipGroup">
+              <button class="chip" data-timer="2" type="button">2 dtk</button>
+              <button class="chip active" data-timer="3" type="button">3 dtk</button>
+              <button class="chip" data-timer="5" type="button">5 dtk</button>
+              <button class="chip" data-timer="10" type="button">10 dtk</button>
+            </div>
           </div>
 
-          <div class="sub-box" id="bgSolidBox">
+          <div>
+            <div class="section-title">Preferensi Sesi</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <label class="inline-ctrl"><input type="checkbox" id="mirrorToggle" checked /> Mirror Kamera Depan</label>
+              <label class="inline-ctrl"><input type="checkbox" id="soundToggle" checked /> Suara Hitung Mundur & Shutter</label>
+              <label class="inline-ctrl"><input type="checkbox" id="confettiToggle" checked /> Animasi Konfeti Saat Download</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-nav">
+        <button class="btn" data-goto="welcome" type="button">← Kembali</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="btnLayoutUpload" type="button">Upload Foto Saja</button>
+          <button class="btn btn-brand btn-lg" id="btnGoCamera" type="button">Buka Kamera →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         PAGE 3: SESI KAMERA (BOOTH CAPTURE)
+    ================================================== -->
+    <section class="page" id="page-camera">
+      <div class="booth-grid">
+        <div class="card">
+          <div class="camera-stage">
+            <div class="camera-wrap" id="cameraWrap">
+              <div class="status-pill"><span class="status-dot" id="statusDot"></span><span id="statusText">Siap Memulai</span></div>
+              <div class="ratio-badge" id="ratioBadge">4:3 • Strip 4</div>
+
+              <div class="camera-placeholder" id="camPlaceholder">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <div style="font-weight:700; font-size:15px;">Kamera Belum Aktif</div>
+                <div style="font-size:12.5px; opacity:0.8; max-width:300px;">Klik tombol "Aktifkan Kamera" di bawah, atau upload foto dari galeri HP/PC.</div>
+                <button class="btn btn-brand btn-sm" id="btnPlaceholderStart" type="button" style="margin-top:4px;">Aktifkan Kamera</button>
+              </div>
+
+              <video id="video" autoplay playsinline muted></video>
+              <div class="live-tint" id="liveTint"></div>
+              <div class="live-vignette" id="liveVignette"></div>
+              <div class="countdown-overlay" id="countdownOverlay">
+                <div class="countdown-ring" id="countdownRing">3</div>
+              </div>
+              <div class="flash" id="flash"></div>
+            </div>
+          </div>
+
+          <div class="alert-box" id="alertBox"></div>
+
+          <div class="section-title" style="margin-top:12px;">
+            <span>Filter Cepat Saat Berfoto</span>
+            <span id="camActiveFilter" style="color:var(--purple); text-transform:none;">Normal</span>
+          </div>
+          <div class="quick-filter-ribbon" id="quickFilterRibbon"></div>
+
+          <div class="cam-controls">
+            <div class="cam-controls-left">
+              <button class="btn btn-primary" id="btnStartCam" type="button">Aktifkan Kamera</button>
+              <button class="btn btn-brand" id="btnCapture" type="button" disabled>Mulai Otomatis (4x)</button>
+              <button class="btn btn-soft" id="btnSingle" type="button" disabled>Ambil 1 Foto</button>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btnSwitchCam" type="button">↻ Balik Kamera</button>
+              <button class="btn btn-sm" id="btnCamUpload" type="button">Upload</button>
+              <button class="btn btn-sm btn-danger" id="btnCamReset" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tray Slot Kanan -->
+        <aside class="card">
+          <div class="section-title" style="margin-top:0;">
+            <span>Hasil Jepretan</span>
+            <span id="camProgressText" style="color:var(--purple); font-weight:700;">0 / 4</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="camProgressBar"></div></div>
+          <div class="tray-grid" id="camTray"></div>
+          <p class="hint">Klik salah satu kotak foto untuk <strong>ulang (retake)</strong> slot tersebut saja atau menggantinya dengan foto dari galeri.</p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
+            <button class="btn btn-brand" id="btnCamNext" type="button">Lanjut Edit & Filter →</button>
+            <button class="btn btn-sm" data-goto="layout" type="button">← Ganti Layout / Rasio</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================
+         PAGE 4: EDIT FOTO MANUAL & 40 FILTER
+    ================================================== -->
+    <section class="page" id="page-edit">
+      <div class="page-heading">
+        <span class="page-kicker">Langkah 4 dari 5</span>
+        <h2>Sesuaikan Foto & Pilih Filter</h2>
+        <p>Klik lalu geser langsung foto di preview untuk mengatur posisi, atau pilih dari 40 filter estetik.</p>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Preview Interaktif Kiri -->
+        <div class="card sticky-preview" style="text-align:center;">
+          <div class="canvas-shell">
+            <div class="edit-canvas-box">
+              <canvas id="editCanvas" width="812" height="2450"></canvas>
+              <div id="slotHighlight"><span id="slotHighlightLabel">Slot 1</span></div>
+            </div>
+          </div>
+          <div class="meta-line">
+            <span id="editHintText">💡 Klik & geser langsung pada foto untuk pan</span>
+            <span id="editSlotStatus" style="color:var(--purple); font-weight:700;">Mengedit Slot 1</span>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol Kanan -->
+        <div class="card">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab-group="edit" data-tab="ed-manual" type="button">Sesuaikan Manual</button>
+            <button class="tab-btn" data-tab-group="edit" data-tab="ed-filter" type="button">40 Filter Estetik</button>
+            <button class="tab-btn" data-tab-group="edit" data-tab="ed-tone" type="button">Fine-Tune Global</button>
+          </div>
+
+          <!-- Sub-tab: Adjust Manual Per Slot -->
+          <div class="tab-panel active" id="ed-manual">
+            <div class="section-title">Pilih Slot Foto yang Diedit</div>
+            <div class="slot-tabs" id="slotTabs"></div>
+
+            <div class="sub-box">
+              <div class="section-title" style="margin-top:0;">
+                <span>Framing & Posisi (Anti-Stretch)</span>
+                <button class="btn btn-sm" id="btnResetSlot" type="button">Reset Slot</button>
+              </div>
+              <div class="slider-grid">
+                <div class="slider-item">
+                  <label>Zoom / Perbesar <span class="val" id="valZoom">1.00×</span></label>
+                  <input type="range" id="adjZoom" min="100" max="260" value="100" />
+                </div>
+                <div class="slider-item">
+                  <label>Putar Halus (Rotate) <span class="val" id="valRotate">0°</span></label>
+                  <input type="range" id="adjRotate" min="-45" max="45" value="0" />
+                </div>
+                <div class="slider-item">
+                  <label>Geser Kiri / Kanan (Pan X) <span class="val" id="valPanX">0%</span></label>
+                  <input type="range" id="adjPanX" min="-100" max="100" value="0" />
+                </div>
+                <div class="slider-item">
+                  <label>Geser Atas / Bawah (Pan Y) <span class="val" id="valPanY">0%</span></label>
+                  <input type="range" id="adjPanY" min="-100" max="100" value="0" />
+                </div>
+              </div>
+
+              <div class="pill-group" style="margin-top:12px;">
+                <button class="btn btn-sm" id="btnRotLeft" type="button">↺ -90°</button>
+                <button class="btn btn-sm" id="btnRotRight" type="button">↻ +90°</button>
+                <button class="btn btn-sm" id="btnFlipH" type="button">⇄ Flip Horizontal</button>
+                <button class="btn btn-sm" id="btnFlipV" type="button">⇅ Flip Vertikal</button>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="section-title" style="margin-top:0;">Cahaya Khusus Slot Ini</div>
+              <div class="slider-grid">
+                <div class="slider-item">
+                  <label>Kecerahan Slot <span class="val" id="valSlotBright">100%</span></label>
+                  <input type="range" id="adjSlotBright" min="70" max="140" value="100" />
+                </div>
+                <div class="slider-item">
+                  <label>Kontras Slot <span class="val" id="valSlotContrast">100%</span></label>
+                  <input type="range" id="adjSlotContrast" min="70" max="145" value="100" />
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="section-title" style="margin-top:0;">Aksi Slot Foto</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-sm" id="btnSwapPrev" type="button">← Tukar Kiri</button>
+                <button class="btn btn-sm" id="btnSwapNext" type="button">Tukar Kanan →</button>
+                <button class="btn btn-sm btn-soft" id="btnSlotUpload" type="button">Ganti dari Galeri</button>
+                <button class="btn btn-sm" id="btnSlotRetake" type="button">Retake Kamera</button>
+                <button class="btn btn-sm btn-danger" id="btnResetAllSlots" type="button">Reset Semua Adjust</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: 40 Filter Estetik -->
+          <div class="tab-panel" id="ed-filter">
+            <div class="section-title">
+              <span>Kategori Filter (<span id="filterTotalCount">40</span> Preset)</span>
+              <span id="activeFilterName" style="color:var(--purple); text-transform:none;">Normal</span>
+            </div>
+            <div class="filter-cat-bar" id="filterCatBar">
+              <button class="chip active" data-cat="all" type="button">Semua</button>
+              <button class="chip" data-cat="korean" type="button">Korean & Soft</button>
+              <button class="chip" data-cat="film" type="button">Film & Retro</button>
+              <button class="chip" data-cat="mood" type="button">Color & Mood</button>
+              <button class="chip" data-cat="bw" type="button">B&W & Duo</button>
+            </div>
+            <div class="filter-grid" id="filterGrid"></div>
+            <p class="hint">Preview filter otomatis memakai foto kamu begitu foto diambil/diunggah. Scroll mouse di preview atau pakai slider Zoom untuk framing presisi.</p>
+          </div>
+
+          <!-- Sub-tab: Fine-Tune Global -->
+          <div class="tab-panel" id="ed-tone">
+            <div class="sub-box" style="margin-top:0;">
+              <div class="section-title" style="margin-top:0;">
+                <span>Penyesuaian Warna Global (Semua Foto)</span>
+                <button class="btn btn-sm" id="btnResetGlobalAdj" type="button">Reset</button>
+              </div>
+              <div class="slider-grid">
+                <div class="slider-item">
+                  <label>Kecerahan <span class="val" id="valBright">100%</span></label>
+                  <input type="range" id="adjBright" min="70" max="140" value="100" />
+                </div>
+                <div class="slider-item">
+                  <label>Kontras <span class="val" id="valContrast">100%</span></label>
+                  <input type="range" id="adjContrast" min="70" max="145" value="100" />
+                </div>
+                <div class="slider-item">
+                  <label>Saturasi <span class="val" id="valSat">100%</span></label>
+                  <input type="range" id="adjSat" min="0" max="180" value="100" />
+                </div>
+                <div class="slider-item">
+                  <label>Kehangatan (Warmth) <span class="val" id="valWarm">0%</span></label>
+                  <input type="range" id="adjWarm" min="0" max="50" value="0" />
+                </div>
+                <div class="slider-item">
+                  <label>Film Grain <span class="val" id="valGrain">0%</span></label>
+                  <input type="range" id="adjGrain" min="0" max="24" value="0" />
+                </div>
+                <div class="slider-item">
+                  <label>Vignette Tambahan <span class="val" id="valVig">0%</span></label>
+                  <input type="range" id="adjVig" min="0" max="60" value="0" />
+                </div>
+              </div>
+            </div>
+            <p class="hint">Fine-tune global digabungkan dengan filter pilihan dan pengaturan cahaya per slot tanpa merusak foto asli.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-nav">
+        <button class="btn" data-goto="camera" type="button">← Kembali ke Kamera</button>
+        <button class="btn btn-brand btn-lg" data-goto="frame" type="button">Lanjut Custom Frame →</button>
+      </div>
+    </section>
+
+    <!-- =================================================
+         PAGE 5: CUSTOM FRAME, DEKORASI & HASIL AKHIR
+    ================================================== -->
+    <section class="page" id="page-frame">
+      <div class="page-heading">
+        <span class="page-kicker">Langkah 5 dari 5</span>
+        <h2>Kustomisasi Frame & Simpan Hasil</h2>
+        <p>Buat frame unikmu sendiri, tambahkan logo DudungArtz atau stiker, lalu unduh dalam resolusi tinggi.</p>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Preview Final Kiri -->
+        <div class="card sticky-preview" style="display:flex; flex-direction:column; align-items:center;">
+          <div class="canvas-shell">
+            <canvas id="stripCanvas" width="812" height="2450"></canvas>
+          </div>
+          <div class="meta-line" style="width:100%;">
+            <span id="canvasDimText">Ukuran hasil: 812 × 2450 px</span>
+            <span id="shotCountText">0 / 4 foto</span>
+          </div>
+          <div class="action-grid">
+            <button class="btn btn-brand" id="btnDownloadPng" type="button" disabled>⬇ Download PNG</button>
+            <button class="btn" id="btnDownloadJpg" type="button" disabled>JPG</button>
+            <button class="btn" id="btnShare" type="button" disabled>Bagikan</button>
+          </div>
+          <div class="action-grid-2">
+            <button class="btn btn-sm" id="btnPrint" type="button" disabled>🖨 Cetak Strip</button>
+            <button class="btn btn-sm btn-soft" id="btnNewSession" type="button">＋ Sesi Foto Baru</button>
+          </div>
+        </div>
+
+        <!-- Customizer Kanan -->
+        <div class="card">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab-group="frame" data-tab="fr-design" type="button">Desain Frame</button>
+            <button class="tab-btn" data-tab-group="frame" data-tab="fr-text" type="button">Teks & Logo</button>
+            <button class="tab-btn" data-tab-group="frame" data-tab="fr-sticker" type="button">Stiker & Template</button>
+          </div>
+
+          <!-- Sub-tab: Desain Frame -->
+          <div class="tab-panel active" id="fr-design">
+            <div class="section-title">12 Tema Warna Preset</div>
+            <div class="swatch-group" id="presetColorGroup"></div>
+
+            <div class="section-title">Background Frame</div>
+            <div class="pill-group" id="bgModeGroup">
+              <button class="chip active" data-bgmode="solid" type="button">Warna Solid</button>
+              <button class="chip" data-bgmode="gradient" type="button">Gradasi</button>
+              <button class="chip" data-bgmode="image" type="button">Upload Gambar Bg</button>
+            </div>
+
+            <div class="sub-box" id="bgSolidBox">
+              <div class="field-row">
+                <div class="field">
+                  <label>Warna Frame Bebas</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="frameColorPicker" value="#FFFFFF" />
+                    <span id="frameColorHex">#FFFFFF</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Kontras Teks Otomatis</label>
+                  <button class="btn btn-sm" id="btnAutoTextColor" type="button" style="height:36px;">Sesuaikan Teks</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-box" id="bgGradBox" style="display:none;">
+              <div class="field-row">
+                <div class="field">
+                  <label>Warna 1</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="gradColor1" value="#FCEEF4" />
+                    <span id="gradHex1">#FCEEF4</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Warna 2</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="gradColor2" value="#EFEAF8" />
+                    <span id="gradHex2">#EFEAF8</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label>Arah Gradasi</label>
+                <select class="input-select" id="gradDir">
+                  <option value="vertical">Vertikal (Atas → Bawah)</option>
+                  <option value="diagonal">Diagonal (Pojok → Pojok)</option>
+                  <option value="horizontal">Horizontal (Kiri → Kanan)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sub-box" id="bgImgBox" style="display:none;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-sm btn-primary" id="btnUploadBg" type="button">Pilih Gambar Background</button>
+                <button class="btn btn-sm btn-danger" id="btnClearBg" type="button" style="display:none;">Hapus</button>
+                <span id="bgImgName" style="font-size:12px; color:var(--muted);">Belum ada gambar</span>
+              </div>
+              <div class="slider-item" style="margin-top:10px;">
+                <label>Overlay Gelap <span class="val" id="valBgDim">0%</span></label>
+                <input type="range" id="bgDim" min="0" max="60" value="0" />
+              </div>
+            </div>
+
+            <div class="section-title">Pola / Tekstur Frame</div>
+            <div class="pill-group" id="patternGroup">
+              <button class="chip active" data-pattern="none" type="button">Polos</button>
+              <button class="chip" data-pattern="dots" type="button">Polkadot</button>
+              <button class="chip" data-pattern="grid" type="button">Grid</button>
+              <button class="chip" data-pattern="gingham" type="button">Gingham</button>
+              <button class="chip" data-pattern="stripes" type="button">Garis</button>
+              <button class="chip" data-pattern="stars" type="button">Bintang</button>
+              <button class="chip" data-pattern="hearts" type="button">Hati</button>
+              <button class="chip" data-pattern="confetti" type="button">Confetti</button>
+            </div>
+            <div class="field-row" style="margin-top:8px;">
+              <div class="field">
+                <label>Warna Pola</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="patternColor" value="#EC7DA8" />
+                  <span id="patternHex">#EC7DA8</span>
+                </div>
+              </div>
+              <div class="slider-item" style="justify-content:center;">
+                <label>Opasitas Pola <span class="val" id="valPatAlpha">25%</span></label>
+                <input type="range" id="patternAlpha" min="5" max="80" value="25" />
+              </div>
+            </div>
+
+            <div class="section-title">Ukuran, Jarak & Sudut Frame</div>
+            <div class="sub-box">
+              <div class="slider-grid">
+                <div class="slider-item">
+                  <label>Padding Tepi <span class="val" id="valPad">46px</span></label>
+                  <input type="range" id="framePad" min="16" max="100" value="46" />
+                </div>
+                <div class="slider-item">
+                  <label>Jarak Antar Foto <span class="val" id="valGap">28px</span></label>
+                  <input type="range" id="frameGap" min="8" max="70" value="28" />
+                </div>
+                <div class="slider-item">
+                  <label>Sudut Melengkung <span class="val" id="valRadius">14px</span></label>
+                  <input type="range" id="photoRadius" min="0" max="64" value="14" />
+                </div>
+                <div class="slider-item">
+                  <label>Tinggi Area Teks <span class="val" id="valFooter">185px</span></label>
+                  <input type="range" id="footerHeight" min="95" max="320" value="185" />
+                </div>
+              </div>
+              <div class="field-row" style="margin-top:10px; align-items:center;">
+                <label class="inline-ctrl"><input type="checkbox" id="photoBorderOn" /> Garis Tepi Foto</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="photoBorderColor" value="#FFFFFF" />
+                  <input type="range" id="photoBorderWidth" min="2" max="18" value="6" style="flex:1;" />
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Upload Frame PNG Transparan (Canva / Photoshop)</div>
+            <div class="sub-box">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-sm btn-primary" id="btnUploadOverlay" type="button">Upload Overlay PNG</button>
+                <button class="btn btn-sm btn-danger" id="btnClearOverlay" type="button" style="display:none;">Hapus PNG</button>
+                <span id="overlayName" style="font-size:12px; color:var(--muted);">Belum ada overlay</span>
+              </div>
+              <p class="hint" id="overlaySizeHint">Buat desain PNG transparan ukuran <strong>812 × 2450 px</strong> agar pas sempurna di atas foto.</p>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Teks & Logo -->
+          <div class="tab-panel" id="fr-text">
             <div class="field-row">
               <div class="field">
-                <label>Warna Frame Bebas</label>
-                <div class="color-input-wrap">
-                  <input type="color" id="frameColorPicker" value="#FFFFFF" />
-                  <span id="frameColorHex">#FFFFFF</span>
-                </div>
+                <label>Judul Atas (Opsional)</label>
+                <input type="text" id="headerInput" maxlength="32" placeholder="mis. LIFE 4 CUTS" />
               </div>
               <div class="field">
-                <label>Warna Teks Otomatis</label>
-                <button class="btn btn-sm" id="btnAutoTextColor" type="button" style="height:36px;">Sesuaikan Kontras Teks</button>
+                <label>Caption Utama (Bawah)</label>
+                <input type="text" id="captionInput" value="D.A Booth • DudungArtz" maxlength="40" placeholder="Tulis caption..." />
               </div>
             </div>
-          </div>
-
-          <div class="sub-box" id="bgGradBox" style="display:none;">
-            <div class="field-row">
+            <div class="field-row" style="margin-top:10px;">
               <div class="field">
-                <label>Warna 1</label>
-                <div class="color-input-wrap">
-                  <input type="color" id="gradColor1" value="#FCEEF4" />
-                  <span id="gradHex1">#FCEEF4</span>
-                </div>
+                <label>Sub-Caption / Lokasi</label>
+                <input type="text" id="subCaptionInput" maxlength="42" placeholder="mis. Denpasar, Bali" />
               </div>
               <div class="field">
-                <label>Warna 2</label>
+                <label>Gaya Font</label>
+                <select class="input-select" id="fontSelect">
+                  <option value="Playfair Display">Playfair Display (Serif Elegan)</option>
+                  <option value="DM Sans">DM Sans (Minimalis Modern)</option>
+                  <option value="Caveat">Caveat (Tulisan Tangan)</option>
+                  <option value="Fredoka">Fredoka (Lucu Bulat)</option>
+                  <option value="Space Mono">Space Mono (Retro Mono)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row" style="margin-top:10px;">
+              <div class="field">
+                <label>Warna Teks</label>
                 <div class="color-input-wrap">
-                  <input type="color" id="gradColor2" value="#EFEAF8" />
-                  <span id="gradHex2">#EFEAF8</span>
+                  <input type="color" id="textColorPicker" value="#2C2523" />
+                  <span id="textColorHex">#2C2523</span>
+                </div>
+              </div>
+              <div class="slider-item" style="justify-content:center;">
+                <label>Ukuran Teks Utama <span class="val" id="valFontSize">42px</span></label>
+                <input type="range" id="fontSizeSlider" min="24" max="68" value="42" />
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="section-title" style="margin-top:0;">Logo DudungArtz di Strip Foto</div>
+              <div class="field-row" style="align-items:center;">
+                <label class="inline-ctrl"><input type="checkbox" id="showLogoInStrip" checked /> Tampilkan Logo di Footer</label>
+                <div class="slider-item">
+                  <label>Ukuran Logo <span class="val" id="valLogoScale">120px</span></label>
+                  <input type="range" id="logoStripWidth" min="70" max="260" value="120" />
                 </div>
               </div>
             </div>
-            <div class="field" style="margin-top:10px;">
-              <label>Arah Gradasi</label>
-              <select class="input-select" id="gradDir">
-                <option value="vertical">Vertikal (Atas → Bawah)</option>
-                <option value="diagonal">Diagonal (Pojok → Pojok)</option>
-                <option value="horizontal">Horizontal (Kiri → Kanan)</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="sub-box" id="bgImgBox" style="display:none;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button class="btn btn-sm btn-primary" id="btnUploadBg" type="button">Pilih Gambar Background</button>
-              <button class="btn btn-sm btn-danger" id="btnClearBg" type="button" style="display:none;">Hapus Bg</button>
-              <span id="bgImgName" style="font-size:12px; color:var(--muted);">Belum ada gambar</span>
-            </div>
-            <div class="slider-item" style="margin-top:10px;">
-              <label>Lapisan Overlay Gelap/Terang <span class="val" id="valBgDim">0%</span></label>
-              <input type="range" id="bgDim" min="0" max="60" value="0" />
-            </div>
-            <p class="hint">Gambar otomatis disesuaikan dengan mode <em>cover</em> agar tidak ter-stretch.</p>
-          </div>
-
-          <div class="section-title">Pola / Tekstur Frame</div>
-          <div class="pill-group" id="patternGroup">
-            <button class="chip active" data-pattern="none" type="button">Polos</button>
-            <button class="chip" data-pattern="dots" type="button">Polkadot</button>
-            <button class="chip" data-pattern="grid" type="button">Grid</button>
-            <button class="chip" data-pattern="gingham" type="button">Gingham</button>
-            <button class="chip" data-pattern="stripes" type="button">Garis</button>
-            <button class="chip" data-pattern="stars" type="button">Bintang</button>
-            <button class="chip" data-pattern="hearts" type="button">Hati</button>
-          </div>
-          <div class="field-row" style="margin-top:8px;">
-            <div class="field">
-              <label>Warna Pola</label>
-              <div class="color-input-wrap">
-                <input type="color" id="patternColor" value="#E8A0BF" />
-                <span id="patternHex">#E8A0BF</span>
-              </div>
-            </div>
-            <div class="slider-item" style="justify-content:center;">
-              <label>Ketebalan / Opasitas Pola <span class="val" id="valPatAlpha">25%</span></label>
-              <input type="range" id="patternAlpha" min="5" max="80" value="25" />
-            </div>
-          </div>
-
-          <div class="section-title">Ukuran, Jarak & Sudut Frame</div>
-          <div class="sub-box">
-            <div class="slider-grid">
-              <div class="slider-item">
-                <label>Padding Tepi <span class="val" id="valPad">46px</span></label>
-                <input type="range" id="framePad" min="16" max="100" value="46" />
-              </div>
-              <div class="slider-item">
-                <label>Jarak Antar Foto <span class="val" id="valGap">28px</span></label>
-                <input type="range" id="frameGap" min="8" max="70" value="28" />
-              </div>
-              <div class="slider-item">
-                <label>Sudut Melengkung <span class="val" id="valRadius">14px</span></label>
-                <input type="range" id="photoRadius" min="0" max="64" value="14" />
-              </div>
-              <div class="slider-item">
-                <label>Tinggi Area Teks <span class="val" id="valFooter">170px</span></label>
-                <input type="range" id="footerHeight" min="90" max="280" value="170" />
-              </div>
-            </div>
-            <div class="field-row" style="margin-top:10px; align-items:center;">
-              <label class="inline-ctrl" style="color:var(--text);">
-                <input type="checkbox" id="photoBorderOn" />
-                Tampilkan Garis Tepi Foto
-              </label>
-              <div class="color-input-wrap">
-                <input type="color" id="photoBorderColor" value="#FFFFFF" />
-                <input type="range" id="photoBorderWidth" min="2" max="18" value="6" style="flex:1;" />
+            <div class="sub-box">
+              <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+                <label class="inline-ctrl"><input type="checkbox" id="showDate" checked /> Tanggal Otomatis</label>
+                <select class="input-select" id="dateFormat" style="width:auto;">
+                  <option value="id">23 Des 2026</option>
+                  <option value="dot">2026.12.23</option>
+                  <option value="slash">23/12/26</option>
+                </select>
+                <label class="inline-ctrl"><input type="checkbox" id="showBarcode" /> Barcode Korea Mini</label>
               </div>
             </div>
           </div>
 
-          <div class="section-title">Upload Frame PNG Transparan Sendiri (Canva / Photoshop)</div>
-          <div class="sub-box">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button class="btn btn-sm btn-primary" id="btnUploadOverlay" type="button">Upload Overlay PNG</button>
-              <button class="btn btn-sm btn-danger" id="btnClearOverlay" type="button" style="display:none;">Hapus PNG</button>
-              <span id="overlayName" style="font-size:12px; color:var(--muted);">Belum ada overlay</span>
+          <!-- Sub-tab: Stiker & Template -->
+          <div class="tab-panel" id="fr-sticker">
+            <div class="section-title">Stiker Lucu</div>
+            <div class="pill-group" id="stickerGroup">
+              <button class="chip active" data-sticker="none" type="button">Polos</button>
+              <button class="chip" data-sticker="hearts" type="button">♥ Hati</button>
+              <button class="chip" data-sticker="stars" type="button">✦ Bintang</button>
+              <button class="chip" data-sticker="flowers" type="button">✿ Bunga</button>
+              <button class="chip" data-sticker="sparkles" type="button">✨ Sparkle</button>
+              <button class="chip" data-sticker="ribbons" type="button">🎀 Pita</button>
+              <button class="chip" data-sticker="paws" type="button">🐾 Paw</button>
+              <button class="chip" data-sticker="butterflies" type="button">🦋 Kupu</button>
+              <button class="chip" data-sticker="cherries" type="button">🍒 Ceri</button>
+              <button class="chip" data-sticker="goldstar" type="button">⭐ Emas</button>
             </div>
-            <p class="hint" id="overlaySizeHint">Buat desain PNG transparan di Canva/Photoshop dengan ukuran sesuai info di bawah preview agar pas sempurna di atas foto.</p>
-          </div>
+            <div class="field-row" style="margin-top:10px;">
+              <div class="field">
+                <label>Emoji Custom (opsional)</label>
+                <input type="text" id="customEmojiInput" maxlength="6" placeholder="mis. 🌸 atau 🎂" />
+              </div>
+              <div class="field">
+                <label>Posisi Stiker</label>
+                <select class="input-select" id="stickerPos">
+                  <option value="corners">Sudut Tiap Foto</option>
+                  <option value="alternating">Selang-Seling Lucu</option>
+                  <option value="frameCorners">Sudut Frame Luar</option>
+                  <option value="scattered">Tersebar Aesthetic</option>
+                </select>
+              </div>
+            </div>
 
-          <div class="section-title">Simpan & Bagikan Template Custom Frame</div>
-          <div class="sub-box">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="templateName" placeholder="Nama frame (mis. Ultah Pastel)" style="flex:1; min-width:140px;" />
-              <button class="btn btn-sm btn-accent" id="btnSaveTpl" type="button">Simpan</button>
-              <button class="btn btn-sm" id="btnExportTpl" type="button">Export JSON</button>
-              <button class="btn btn-sm" id="btnImportTpl" type="button">Import</button>
+            <div class="section-title" style="margin-top:18px;">Simpan & Bagikan Template Frame</div>
+            <div class="sub-box">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="templateName" placeholder="Nama frame (mis. Birthday Pink)" style="flex:1; min-width:140px;" />
+                <button class="btn btn-sm btn-brand" id="btnSaveTpl" type="button">Simpan</button>
+                <button class="btn btn-sm" id="btnExportTpl" type="button">Export JSON</button>
+                <button class="btn btn-sm" id="btnImportTpl" type="button">Import</button>
+              </div>
+              <div class="saved-templates" id="savedTemplates"></div>
+              <p class="hint">Template warna, pola, font, logo & stiker tersimpan di browser perangkat ini.</p>
             </div>
-            <div class="saved-templates" id="savedTemplates"></div>
-            <p class="hint">Template warna, pola, ukuran, font & stiker tersimpan di browser perangkat ini.</p>
           </div>
         </div>
+      </div>
 
-        <!-- TAB 3: TEKS & STIKER -->
-        <div class="tab-panel" id="tab-text">
-          <div class="field-row">
-            <div class="field">
-              <label>Judul Atas (Opsional)</label>
-              <input type="text" id="headerInput" maxlength="32" placeholder="mis. LIFE 4 CUTS" />
-            </div>
-            <div class="field">
-              <label>Caption Utama (Bawah)</label>
-              <input type="text" id="captionInput" value="D.A Booth • DudungArtz" maxlength="40" placeholder="Tulis caption..." />
-            </div>
-          </div>
-
-          <div class="field-row" style="margin-top:10px;">
-            <div class="field">
-              <label>Sub-Caption / Acara (Opsional)</label>
-              <input type="text" id="subCaptionInput" maxlength="42" placeholder="mis. Denpasar, Bali" />
-            </div>
-            <div class="field">
-              <label>Gaya Font</label>
-              <select class="input-select" id="fontSelect">
-                <option value="Playfair Display">Playfair Display (Serif Elegan)</option>
-                <option value="DM Sans">DM Sans (Minimalis Modern)</option>
-                <option value="Caveat">Caveat (Tulisan Tangan)</option>
-                <option value="Fredoka">Fredoka (Lucu Bulat)</option>
-                <option value="Space Mono">Space Mono (Retro Mono)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field-row" style="margin-top:10px;">
-            <div class="field">
-              <label>Warna Teks</label>
-              <div class="color-input-wrap">
-                <input type="color" id="textColorPicker" value="#2C2523" />
-                <span id="textColorHex">#2C2523</span>
-              </div>
-            </div>
-            <div class="slider-item" style="justify-content:center;">
-              <label>Ukuran Teks Utama <span class="val" id="valFontSize">42px</span></label>
-              <input type="range" id="fontSizeSlider" min="24" max="68" value="42" />
-            </div>
-          </div>
-
-          <div class="sub-box">
-            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
-              <label class="inline-ctrl" style="color:var(--text);">
-                <input type="checkbox" id="showDate" checked />
-                Tanggal Otomatis
-              </label>
-              <select class="input-select" id="dateFormat" style="width:auto;">
-                <option value="id">23 Des 2026</option>
-                <option value="dot">2026.12.23</option>
-                <option value="slash">23/12/26</option>
-              </select>
-              <label class="inline-ctrl" style="color:var(--text);">
-                <input type="checkbox" id="showBarcode" />
-                Barcode Korea Mini
-              </label>
-            </div>
-          </div>
-
-          <div class="section-title">Stiker Sudut Foto</div>
-          <div class="pill-group" id="stickerGroup">
-            <button class="chip active" data-sticker="none" type="button">Polos</button>
-            <button class="chip" data-sticker="hearts" type="button">♥ Hati</button>
-            <button class="chip" data-sticker="stars" type="button">✦ Bintang</button>
-            <button class="chip" data-sticker="flowers" type="button">✿ Bunga</button>
-            <button class="chip" data-sticker="sparkles" type="button">✨ Sparkle</button>
-            <button class="chip" data-sticker="ribbons" type="button">🎀 Pita</button>
-            <button class="chip" data-sticker="paws" type="button">🐾 Paw</button>
-            <button class="chip" data-sticker="butterflies" type="button">🦋 Kupu-kupu</button>
-          </div>
-
-          <div class="field-row" style="margin-top:10px;">
-            <div class="field">
-              <label>Stiker Emoji Custom (opsional)</label>
-              <input type="text" id="customEmojiInput" maxlength="6" placeholder="mis. 🌸 atau 🎂" />
-            </div>
-            <div class="field">
-              <label>Posisi Stiker</label>
-              <select class="input-select" id="stickerPos">
-                <option value="corners">Sudut Tiap Foto</option>
-                <option value="alternating">Selang-Seling Lucu</option>
-                <option value="frameCorners">Sudut Frame Luar</option>
-              </select>
-            </div>
-          </div>
-          <p class="hint">Semua foto diproses 100% di sisi klien (browser Anda) dan tidak diunggah ke server mana pun.</p>
-        </div>
-      </section>
-
-      <!-- Kanan: Preview & Download -->
-      <aside class="card preview-card preview-area">
-        <div class="thumbs" id="thumbs"></div>
-
-        <div class="canvas-shell">
-          <canvas id="stripCanvas" width="812" height="2450"></canvas>
-        </div>
-
-        <div class="meta-line">
-          <span id="canvasDimText">Ukuran hasil: 812 × 2450 px</span>
-          <span id="shotCountText">0 / 4 foto</span>
-        </div>
-
-        <div style="display:flex; gap:8px; width:100%;">
-          <button class="btn btn-primary" id="btnDownloadPng" type="button" style="flex:1;" disabled>Download PNG</button>
-          <button class="btn" id="btnDownloadJpg" type="button" disabled>JPG</button>
-          <button class="btn" id="btnShare" type="button" disabled>Bagikan</button>
-        </div>
-      </aside>
-    </div>
+      <div class="page-nav">
+        <button class="btn" data-goto="edit" type="button">← Edit Foto & Filter</button>
+        <button class="btn btn-soft" data-goto="welcome" type="button">⌂ Kembali ke Awal</button>
+      </div>
+    </section>
   </main>
 
-  <!-- Hidden file inputs -->
+  <!-- Hidden File Inputs -->
   <input type="file" id="photoUploadInput" accept="image/*" multiple hidden />
   <input type="file" id="singleSlotUpload" accept="image/*" hidden />
   <input type="file" id="bgUploadInput" accept="image/*" hidden />
   <input type="file" id="overlayUploadInput" accept="image/png,image/webp" hidden />
   <input type="file" id="importTplInput" accept="application/json" hidden />
 
-  <footer>© 2026 D.A Booth by DudungArtz • Client-Side Web Photobooth</footer>
+  <footer>© 2026 D.A Booth by DudungArtz • Client-Side Self Photo Booth v3</footer>
 
   <script>
     // =====================================================
-    // DAFTAR 20 FILTER ESTETIK (CSS + TINT + VIGNETTE + GRAIN)
+    // EMBEDDED TRANSPARENT LOGO DUDUNGARTZ (100% OFFLINE)
     // =====================================================
-    const FILTERS = [
-      { id: 'normal',     name: 'Normal',         css: 'none',                                                           tint: null,                         blend: 'source-over', vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#F3ECE6,#DDD3CC)' },
-      { id: 'bright',     name: 'Studio Bright',  css: 'brightness(1.08) contrast(1.04) saturate(1.06)',                 tint: 'rgba(255,255,255,0.06)',     blend: 'screen',      vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFFFFF,#F5E8E2)' },
-      { id: 'milk',       name: 'Korean Milk',    css: 'brightness(1.12) contrast(0.88) saturate(0.82)',                 tint: 'rgba(255,246,242,0.18)',     blend: 'screen',      vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFF9F6,#EADFD8)' },
-      { id: 'softpink',   name: 'Soft Pink',      css: 'brightness(1.08) contrast(0.95) saturate(1.10)',                 tint: 'rgba(255,186,214,0.22)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFDCE9,#F3A8C6)' },
-      { id: 'peach',      name: 'Peach Glow',     css: 'brightness(1.07) contrast(0.97) saturate(1.16) sepia(0.08)',     tint: 'rgba(255,190,148,0.24)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFE2CE,#F5B48E)' },
-      { id: 'rosegold',   name: 'Rose Gold',      css: 'brightness(1.05) contrast(1.02) saturate(1.06) sepia(0.18)',     tint: 'rgba(232,158,180,0.22)',     blend: 'overlay',     vig: 0.08, grain: 0,    swatch: 'linear-gradient(135deg,#F0C8D0,#C98B95)' },
-      { id: 'lavender',   name: 'Lavender Haze',  css: 'brightness(1.06) contrast(0.94) saturate(0.95)',                 tint: 'rgba(202,182,245,0.24)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#ECE4FB,#C7B3E8)' },
-      { id: 'matcha',     name: 'Matcha Soft',    css: 'brightness(1.05) contrast(0.95) saturate(0.92)',                 tint: 'rgba(170,214,180,0.22)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#E2F1E5,#9AC4A4)' },
-      { id: 'vintage',    name: 'Vintage Cream',  css: 'brightness(1.04) contrast(1.03) saturate(0.84) sepia(0.28)',     tint: 'rgba(250,232,190,0.18)',     blend: 'multiply',    vig: 0.18, grain: 0.03, swatch: 'linear-gradient(135deg,#F5E8C8,#CBB489)' },
-      { id: 'kodak',      name: 'Kodak Warm',     css: 'brightness(1.03) contrast(1.08) saturate(1.16) sepia(0.14)',     tint: 'rgba(255,196,108,0.18)',     blend: 'soft-light',  vig: 0.16, grain: 0.05, swatch: 'linear-gradient(135deg,#FFE0A3,#D99A4E)' },
-      { id: 'fuji',       name: 'Fuji Cool',      css: 'brightness(1.05) contrast(1.04) saturate(1.04)',                 tint: 'rgba(155,216,222,0.20)',     blend: 'soft-light',  vig: 0.08, grain: 0.04, swatch: 'linear-gradient(135deg,#D6F0F2,#7DAEB8)' },
-      { id: 'retro90s',   name: 'Retro 90s',      css: 'brightness(0.98) contrast(0.92) saturate(0.88) sepia(0.24)',     tint: 'rgba(235,205,155,0.18)',     blend: 'multiply',    vig: 0.28, grain: 0.08, swatch: 'linear-gradient(135deg,#DFCCA6,#9E825E)' },
-      { id: 'disposable', name: 'Disposable Cam', css: 'brightness(1.02) contrast(1.15) saturate(1.12) sepia(0.12)',     tint: 'rgba(130,205,155,0.12)',     blend: 'screen',      vig: 0.34, grain: 0.09, swatch: 'linear-gradient(135deg,#C4DEC8,#5D7B68)' },
-      { id: 'matte',      name: 'Matte Fade',     css: 'brightness(1.06) contrast(0.82) saturate(0.86)',                 tint: 'rgba(228,222,216,0.18)',     blend: 'screen',      vig: 0,    grain: 0.02, swatch: 'linear-gradient(135deg,#E7E2DD,#B7AFA9)' },
-      { id: 'vivid',      name: 'Vivid Pop',      css: 'brightness(1.04) contrast(1.14) saturate(1.34)',                 tint: null,                         blend: 'source-over', vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FF9BB5,#7EC8E3)' },
-      { id: 'golden',     name: 'Golden Hour',    css: 'brightness(1.06) contrast(1.06) saturate(1.22) sepia(0.18)',     tint: 'rgba(255,172,84,0.24)',      blend: 'soft-light',  vig: 0.12, grain: 0,    swatch: 'linear-gradient(135deg,#FFD18C,#E08242)' },
-      { id: 'coolblue',   name: 'Icy Blue',       css: 'brightness(1.06) contrast(1.04) saturate(0.88)',                 tint: 'rgba(154,198,255,0.24)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#DCEBFF,#82B0EC)' },
-      { id: 'bwclassic',  name: 'B&W Classic',    css: 'grayscale(100%) contrast(1.12) brightness(1.04)',                tint: null,                         blend: 'source-over', vig: 0.08, grain: 0.02, swatch: 'linear-gradient(135deg,#F0F0F0,#5E5E5E)' },
-      { id: 'bwnoir',     name: 'B&W Noir',       css: 'grayscale(100%) contrast(1.38) brightness(0.94)',                tint: null,                         blend: 'source-over', vig: 0.34, grain: 0.06, swatch: 'linear-gradient(135deg,#999999,#181818)' },
-      { id: 'bwsoft',     name: 'B&W Soft Film',  css: 'grayscale(100%) contrast(0.90) brightness(1.09)',                tint: 'rgba(232,226,220,0.16)',     blend: 'screen',      vig: 0.10, grain: 0.06, swatch: 'linear-gradient(135deg,#ECE9E6,#9A9692)' }
-    ];
-
-    const PRESET_COLORS = [
-      { label: 'White',           color: '#FFFFFF', text: '#2C2523', pat: '#E8A0BF' },
-      { label: 'Cream',           color: '#F7F1E8', text: '#3B312B', pat: '#C9B199' },
-      { label: 'Pastel Pink',     color: '#FCEEF4', text: '#6B344E', pat: '#E597B9' },
-      { label: 'Pastel Lavender', color: '#EFEAF8', text: '#473866', pat: '#B7A4DA' },
-      { label: 'Sage Mist',       color: '#E7F1EC', text: '#2B493B', pat: '#8FBAA4' },
-      { label: 'Sky Pastel',      color: '#EAF3FA', text: '#2E4963', pat: '#94BFE0' },
-      { label: 'Butter Cream',    color: '#FBF5DC', text: '#5E5125', pat: '#E3CB78' },
-      { label: 'Mocha',           color: '#4B3C35', text: '#F9F3EE', pat: '#C8B0A0' },
-      { label: 'Charcoal',        color: '#221E1D', text: '#FFFFFF', pat: '#F3B0C3' }
-    ];
-
-    const STICKER_MAP = {
-      none: '',
-      hearts: '♥',
-      stars: '✦',
-      flowers: '✿',
-      sparkles: '✨',
-      ribbons: '🎀',
-      paws: '🐾',
-      butterflies: '🦋'
-    };
-
-    const LAYOUTS = {
-      strip4:    { name: 'Strip 4',    slots: 4, cols: 1, rows: 4 },
-      strip3:    { name: 'Strip 3',    slots: 3, cols: 1, rows: 3 },
-      strip2:    { name: 'Strip 2',    slots: 2, cols: 1, rows: 2 },
-      grid2x2:   { name: 'Grid 2×2',   slots: 4, cols: 2, rows: 2 },
-      polaroid1: { name: 'Polaroid 1', slots: 1, cols: 1, rows: 1 }
-    };
-
-    // =====================================================
-    // STATE APLIKASI
-    // =====================================================
-    const state = {
-      layout: 'strip4',
-      aspectRatio: '4:3',
-      filterId: 'normal',
-      adjBright: 100,
-      adjContrast: 100,
-      adjSat: 100,
-      adjGrain: 0,
-      bgMode: 'solid',
-      frameColor: '#FFFFFF',
-      gradColor1: '#FCEEF4',
-      gradColor2: '#EFEAF8',
-      gradDir: 'vertical',
-      bgDim: 0,
-      pattern: 'none',
-      patternColor: '#E8A0BF',
-      patternAlpha: 25,
-      framePad: 46,
-      frameGap: 28,
-      photoRadius: 14,
-      footerHeight: 170,
-      photoBorderOn: false,
-      photoBorderColor: '#FFFFFF',
-      photoBorderWidth: 6,
-      headerText: '',
-      captionText: 'D.A Booth • DudungArtz',
-      subCaptionText: '',
-      fontFamily: 'Playfair Display',
-      fontSize: 42,
-      textColor: '#2C2523',
-      showDate: true,
-      dateFormat: 'id',
-      showBarcode: false,
-      sticker: 'none',
-      customEmoji: '',
-      stickerPos: 'corners'
-    };
-
-    // Foto raw disimpan di array agar ganti filter/ratio tidak bikin stretch
-    let rawPhotos = [null, null, null, null];
-    const imageCache = new Map();
-    let customBgImg = null;
-    let customOverlayImg = null;
-    let stream = null;
-    let facingMode = 'user';
-    let isBusy = false;
-    let retakeSlotIndex = null;
-
-    // Deteksi dukungan ctx.filter (fallback untuk browser lama)
-    const testCanvas = document.createElement('canvas');
-    testCanvas.width = 4; testCanvas.height = 4;
-    const testCtx = testCanvas.getContext('2d');
-    testCtx.filter = 'brightness(1.2)';
-    const supportsCtxFilter = testCtx.filter === 'brightness(1.2)';
-
-    // DOM References
-    const video = document.getElementById('video');
-    const cameraWrap = document.getElementById('cameraWrap');
-    const camPlaceholder = document.getElementById('camPlaceholder');
-    const liveTint = document.getElementById('liveTint');
-    const liveVignette = document.getElementById('liveVignette');
-    const statusPill = document.getElementById('statusPill');
-    const ratioBadge = document.getElementById('ratioBadge');
-    const countdownOverlay = document.getElementById('countdownOverlay');
-    const flash = document.getElementById('flash');
-    const alertBox = document.getElementById('alertBox');
-    const stripCanvas = document.getElementById('stripCanvas');
-    const ctx = stripCanvas.getContext('2d');
-    const thumbsEl = document.getElementById('thumbs');
-    const canvasDimText = document.getElementById('canvasDimText');
-    const shotCountText = document.getElementById('shotCountText');
-    const overlaySizeHint = document.getElementById('overlaySizeHint');
-
-    const btnStartCam = document.getElementById('btnStartCam');
-    const btnSwitchCam = document.getElementById('btnSwitchCam');
-    const btnCapture = document.getElementById('btnCapture');
-    const btnSingle = document.getElementById('btnSingle');
-    const btnReset = document.getElementById('btnReset');
-    const btnDownloadPng = document.getElementById('btnDownloadPng');
-    const btnDownloadJpg = document.getElementById('btnDownloadJpg');
-    const btnShare = document.getElementById('btnShare');
-    const timerSelect = document.getElementById('timerSelect');
-    const mirrorToggle = document.getElementById('mirrorToggle');
-    const soundToggle = document.getElementById('soundToggle');
-
-    // Noise texture cache untuk grain cepat & ringan
-    const grainCanvas = document.createElement('canvas');
-    grainCanvas.width = 160;
-    grainCanvas.height = 160;
-    (function initGrain() {
-      const gctx = grainCanvas.getContext('2d');
-      const imgData = gctx.createImageData(160, 160);
-      const d = imgData.data;
-      for (let i = 0; i < d.length; i += 4) {
-        const v = Math.random() * 255;
-        d[i] = v;
-        d[i + 1] = v;
-        d[i + 2] = v;
-        d[i + 3] = 255;
-      }
-      gctx.putImageData(imgData, 0, 0);
-    })();
-
-    // =====================================================
-    // UTILITAS HELPER
-    // =====================================================
-    function showAlert(msg, type = 'error') {
-      alertBox.textContent = msg;
-      alertBox.className = 'alert-box show' + (type === 'info' ? ' info' : '');
-      clearTimeout(showAlert._t);
-      if (type === 'info') {
-        showAlert._t = setTimeout(() => alertBox.classList.remove('show'), 4000);
-      }
-    }
-
-    function clearAlert() {
-      alertBox.classList.remove('show');
-    }
-
-    function playShutterSound() {
-      if (!soundToggle.checked) return;
-      try {
-        const ac = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(920, ac.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(160, ac.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.14, ac.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.09);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start();
-        osc.stop(ac.currentTime + 0.1);
-      } catch (e) {}
-    }
-
-    function hexToRgba(hex, alpha) {
-      const clean = hex.replace('#', '');
-      const full = clean.length === 3
-        ? clean.split('').map(c => c + c).join('')
-        : clean;
-      const num = parseInt(full, 16);
-      return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
-    }
-
-    function getLuminance(hex) {
-      const clean = hex.replace('#', '');
-      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
-      const num = parseInt(full, 16);
-      const r = (num >> 16) & 255;
-      const g = (num >> 8) & 255;
-      const b = num & 255;
-      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    }
-
-    function getActiveFilterObj() {
-      return FILTERS.find(f => f.id === state.filterId) || FILTERS[0];
-    }
-
-    function buildCombinedCssFilter() {
-      const f = getActiveFilterObj();
-      const parts = [];
-      if (f.css && f.css !== 'none') parts.push(f.css);
-      if (state.adjBright !== 100) parts.push(`brightness(${(state.adjBright / 100).toFixed(2)})`);
-      if (state.adjContrast !== 100) parts.push(`contrast(${(state.adjContrast / 100).toFixed(2)})`);
-      if (state.adjSat !== 100) parts.push(`saturate(${(state.adjSat / 100).toFixed(2)})`);
-      return parts.length ? parts.join(' ') : 'none';
-    }
-
-    function applyLiveFilterPreview() {
-      const f = getActiveFilterObj();
-      video.style.filter = buildCombinedCssFilter();
-      if (f.tint) {
-        liveTint.style.background = f.tint;
-        liveTint.style.mixBlendMode = f.blend || 'soft-light';
-        liveTint.style.opacity = '1';
-      } else {
-        liveTint.style.opacity = '0';
-      }
-      if (f.vig > 0) {
-        liveVignette.style.background = `radial-gradient(circle, rgba(0,0,0,0) 52%, rgba(0,0,0,${f.vig}) 100%)`;
-        liveVignette.style.opacity = '1';
-      } else {
-        liveVignette.style.opacity = '0';
-      }
-      document.getElementById('activeFilterName').textContent = f.name;
-      updateThumbs();
-    }
-
-    // Rounded rect path helper (cross-browser safe)
-    function roundedRectPath(targetCtx, x, y, w, h, r) {
-      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
-      targetCtx.beginPath();
-      targetCtx.moveTo(x + radius, y);
-      targetCtx.arcTo(x + w, y, x + w, y + h, radius);
-      targetCtx.arcTo(x + w, y + h, x, y + h, radius);
-      targetCtx.arcTo(x, y + h, x, y, radius);
-      targetCtx.arcTo(x, y, x + w, y, radius);
-      targetCtx.closePath();
-    }
-
-    // KUNCI ANTI-STRETCH: Draw image dengan algoritma CSS object-fit: cover
-    function drawImageCover(targetCtx, img, dx, dy, dw, dh) {
-      const srcW = img.naturalWidth || img.videoWidth || img.width;
-      const srcH = img.naturalHeight || img.videoHeight || img.height;
-      if (!srcW || !srcH) return;
-      const srcRatio = srcW / srcH;
-      const dstRatio = dw / dh;
-      let sx = 0, sy = 0, sw = srcW, sh = srcH;
-      if (srcRatio > dstRatio) {
-        sw = srcH * dstRatio;
-        sx = (srcW - sw) / 2;
-      } else {
-        sh = srcW / dstRatio;
-        sy = (srcH - sh) / 2;
-      }
-      targetCtx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
-    }
-
-    // Fallback manual pixel filter untuk browser yang tidak mendukung ctx.filter
-    function applyFallbackPixelFilter(targetCtx, w, h, cssStr) {
-      const imgData = targetCtx.getImageData(0, 0, w, h);
-      const d = imgData.data;
-      let bright = 1, contrast = 1, sat = 1, gray = 0, sepia = 0;
-      const mB = cssStr.match(/brightness\(([\d.]+)\)/);
-      const mC = cssStr.match(/contrast\(([\d.]+)\)/);
-      const mS = cssStr.match(/saturate\(([\d.]+)\)/);
-      const mG = cssStr.match(/grayscale\(([\d.]+)%?\)/);
-      const mSp = cssStr.match(/sepia\(([\d.]+)\)/);
-      if (mB) bright = parseFloat(mB[1]);
-      if (mC) contrast = parseFloat(mC[1]);
-      if (mS) sat = parseFloat(mS[1]);
-      if (mG) gray = parseFloat(mG[1]) > 1 ? parseFloat(mG[1]) / 100 : parseFloat(mG[1]);
-      if (mSp) sepia = parseFloat(mSp[1]);
-
-      for (let i = 0; i < d.length; i += 4) {
-        let r = d[i], g = d[i + 1], b = d[i + 2];
-        // brightness
-        r *= bright; g *= bright; b *= bright;
-        // contrast
-        r = (r - 128) * contrast + 128;
-        g = (g - 128) * contrast + 128;
-        b = (b - 128) * contrast + 128;
-        // saturate
-        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        r = lum + (r - lum) * sat;
-        g = lum + (g - lum) * sat;
-        b = lum + (b - lum) * sat;
-        // grayscale
-        if (gray > 0) {
-          const gl = 0.299 * r + 0.587 * g + 0.114 * b;
-          r = r * (1 - gray) + gl * gray;
-          g = g * (1 - gray) + gl * gray;
-          b = b * (1 - gray) + gl * gray;
-        }
-        // sepia
-        if (sepia > 0) {
-          const sr = 0.393 * r + 0.769 * g + 0.189 * b;
-          const sg = 0.349 * r + 0.686 * g + 0.168 * b;
-          const sb = 0.272 * r + 0.534 * g + 0.131 * b;
-          r = r * (1 - sepia) + sr * sepia;
-          g = g * (1 - sepia) + sg * sepia;
-          b = b * (1 - sepia) + sb * sepia;
-        }
-        d[i] = Math.max(0, Math.min(255, r));
-        d[i + 1] = Math.max(0, Math.min(255, g));
-        d[i + 2] = Math.max(0, Math.min(255, b));
-      }
-      targetCtx.putImageData(imgData, 0, 0);
-    }
-
-    function loadImageCached(src) {
-      if (!src) return Promise.resolve(null);
-      if (imageCache.has(src)) {
-        return Promise.resolve(imageCache.get(src));
-      }
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          imageCache.set(src, img);
-          resolve(img);
-        };
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
-
-    function getFormattedDate() {
-      const now = new Date();
-      if (state.dateFormat === 'dot') {
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}.${m}.${d}`;
-      }
-      if (state.dateFormat === 'slash') {
-        const y = String(now.getFullYear()).slice(-2);
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${d}/${m}/${y}`;
-      }
-      return now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    // =====================================================
-    // PERHITUNGAN DIMENSI KANVAS (HIGH-RES, PRESISI)
-    // =====================================================
-    function getSlotSpec() {
-      const layout = LAYOUTS[state.layout];
-      const isGrid = state.layout === 'grid2x2';
-      const isPolaroid = state.layout === 'polaroid1';
-      let slotW, slotH;
-
-      if (state.aspectRatio === '4:3') {
-        slotW = isPolaroid ? 860 : (isGrid ? 620 : 720);
-        slotH = Math.round(slotW * 3 / 4);
-      } else if (state.aspectRatio === '1:1') {
-        slotW = isPolaroid ? 820 : (isGrid ? 560 : 660);
-        slotH = slotW;
-      } else { // 3:4
-        slotW = isPolaroid ? 690 : (isGrid ? 500 : 570);
-        slotH = Math.round(slotW * 4 / 3);
-      }
-
-      const pad = state.framePad;
-      const gap = state.frameGap;
-      const headerH = state.headerText.trim() ? 92 : 0;
-      const footerH = state.footerHeight;
-
-      const totalW = pad * 2 + layout.cols * slotW + (layout.cols - 1) * gap;
-      const totalH = pad + headerH + layout.rows * slotH + (layout.rows - 1) * gap + footerH;
-
-      return { layout, slotW, slotH, pad, gap, headerH, footerH, totalW, totalH };
-    }
-
-    function updateCameraRatioUI() {
-      const cssRatio = state.aspectRatio === '4:3' ? '4 / 3' : (state.aspectRatio === '1:1' ? '1 / 1' : '3 / 4');
-      cameraWrap.style.aspectRatio = cssRatio;
-      const layout = LAYOUTS[state.layout];
-      ratioBadge.textContent = `${state.aspectRatio} • ${layout.name}`;
-      btnCapture.textContent = layout.slots === 1 ? 'Mulai Foto (1x)' : `Mulai Otomatis (${layout.slots}x)`;
-    }
-
-    // =====================================================
-    // RENDER BACKGROUND, POLA, FOTO, STIKER & TEKS
-    // =====================================================
-    function drawPattern(targetCtx, w, h) {
-      if (state.pattern === 'none') return;
-      targetCtx.save();
-      const color = hexToRgba(state.patternColor, state.patternAlpha / 100);
-      targetCtx.fillStyle = color;
-      targetCtx.strokeStyle = color;
-
-      if (state.pattern === 'dots') {
-        const step = 46;
-        for (let y = 20; y < h; y += step) {
-          for (let x = ((Math.floor(y / step) % 2) * step / 2) + 12; x < w; x += step) {
-            targetCtx.beginPath();
-            targetCtx.arc(x, y, 5, 0, Math.PI * 2);
-            targetCtx.fill();
-          }
-        }
-      } else if (state.pattern === 'grid') {
-        const step = 44;
-        targetCtx.lineWidth = 2;
-        for (let x = 0; x <= w; x += step) {
-          targetCtx.beginPath();
-          targetCtx.moveTo(x, 0); targetCtx.lineTo(x, h); targetCtx.stroke();
-        }
-        for (let y = 0; y <= h; y += step) {
-          targetCtx.beginPath();
-          targetCtx.moveTo(0, y); targetCtx.lineTo(w, y); targetCtx.stroke();
-        }
-      } else if (state.pattern === 'gingham') {
-        const size = 48;
-        targetCtx.fillStyle = hexToRgba(state.patternColor, (state.patternAlpha / 100) * 0.65);
-        for (let x = 0; x < w; x += size * 2) {
-          targetCtx.fillRect(x, 0, size, h);
-        }
-        for (let y = 0; y < h; y += size * 2) {
-          targetCtx.fillRect(0, y, w, size);
-        }
-      } else if (state.pattern === 'stripes') {
-        targetCtx.lineWidth = 10;
-        const step = 38;
-        for (let i = -h; i < w + h; i += step) {
-          targetCtx.beginPath();
-          targetCtx.moveTo(i, 0);
-          targetCtx.lineTo(i + h, h);
-          targetCtx.stroke();
-        }
-      } else if (state.pattern === 'stars' || state.pattern === 'hearts') {
-        const glyph = state.pattern === 'stars' ? '✦' : '♥';
-        targetCtx.font = '24px sans-serif';
-        targetCtx.textAlign = 'center';
-        targetCtx.textBaseline = 'middle';
-        const step = 76;
-        for (let y = 26; y < h; y += step) {
-          for (let x = ((Math.floor(y / step) % 2) * step / 2) + 26; x < w; x += step) {
-            targetCtx.fillText(glyph, x, y);
-          }
-        }
-      }
-      targetCtx.restore();
-    }
-
-    function drawFilteredPhotoSlot(targetCtx, img, x, y, w, h, radius) {
-      const f = getActiveFilterObj();
-      const combinedCss = buildCombinedCssFilter();
-      const grainStrength = Math.max(f.grain || 0, state.adjGrain / 100);
-
-      // Render ke offscreen slot seukuran persis agar filter & tint presisi dan cepat
-      const slotCanvas = document.createElement('canvas');
-      slotCanvas.width = w;
-      slotCanvas.height = h;
-      const sctx = slotCanvas.getContext('2d');
-
-      if (supportsCtxFilter && combinedCss !== 'none') {
-        sctx.filter = combinedCss;
-      }
-      drawImageCover(sctx, img, 0, 0, w, h);
-      sctx.filter = 'none';
-
-      if (!supportsCtxFilter && combinedCss !== 'none') {
-        applyFallbackPixelFilter(sctx, w, h, combinedCss);
-      }
-
-      // Color tint grading
-      if (f.tint) {
-        sctx.save();
-        sctx.globalCompositeOperation = f.blend || 'soft-light';
-        sctx.fillStyle = f.tint;
-        sctx.fillRect(0, 0, w, h);
-        sctx.restore();
-      }
-
-      // Vignette
-      if (f.vig > 0) {
-        const grad = sctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.72);
-        grad.addColorStop(0, 'rgba(0,0,0,0)');
-        grad.addColorStop(1, `rgba(0,0,0,${f.vig})`);
-        sctx.fillStyle = grad;
-        sctx.fillRect(0, 0, w, h);
-      }
-
-      // Film grain
-      if (grainStrength > 0) {
-        sctx.save();
-        sctx.globalAlpha = grainStrength;
-        sctx.globalCompositeOperation = 'overlay';
-        const pat = sctx.createPattern(grainCanvas, 'repeat');
-        if (pat) {
-          sctx.fillStyle = pat;
-          sctx.fillRect(0, 0, w, h);
-        }
-        sctx.restore();
-      }
-
-      // Tempel ke strip dengan rounded corners clip
-      targetCtx.save();
-      roundedRectPath(targetCtx, x, y, w, h, radius);
-      targetCtx.clip();
-      targetCtx.drawImage(slotCanvas, x, y);
-      targetCtx.restore();
-    }
-
-    function drawStickerGlyph(targetCtx, x, y, w, h, slotIdx) {
-      const symbol = state.customEmoji.trim() || STICKER_MAP[state.sticker];
-      if (!symbol) return;
-      if (state.stickerPos === 'frameCorners') return;
-
-      targetCtx.save();
-      const sz = Math.round(Math.min(w, h) * 0.11);
-      targetCtx.font = `${sz}px sans-serif`;
-      targetCtx.textAlign = 'center';
-      targetCtx.textBaseline = 'middle';
-      const isDarkBg = state.bgMode === 'solid' && getLuminance(state.frameColor) < 0.35;
-      targetCtx.fillStyle = isDarkBg ? '#F3B0C3' : state.patternColor;
-
-      if (state.stickerPos === 'corners') {
-        targetCtx.fillText(symbol, x + sz * 0.75, y + sz * 0.75);
-        targetCtx.fillText(symbol, x + w - sz * 0.75, y + h - sz * 0.75);
-      } else if (state.stickerPos === 'alternating') {
-        if (slotIdx % 2 === 0) {
-          targetCtx.fillText(symbol, x + w - sz * 0.75, y + sz * 0.75);
-        } else {
-          targetCtx.fillText(symbol, x + sz * 0.75, y + h - sz * 0.75);
-        }
-      }
-      targetCtx.restore();
-    }
-
-    function drawMiniBarcode(targetCtx, cx, y, color) {
-      targetCtx.save();
-      targetCtx.fillStyle = color;
-      targetCtx.globalAlpha = 0.72;
-      const pattern = [2,1,3,1,1,2,3,2,1,2,1,3,1,1,2,2,1,3,2,1];
-      let total = pattern.reduce((a, b) => a + b * 2.4, 0) + pattern.length * 2;
-      let x = cx - total / 2;
-      pattern.forEach((p, idx) => {
-        const bw = p * 2.4;
-        if (idx % 2 === 0) {
-          targetCtx.fillRect(x, y, bw, 22);
-        }
-        x += bw + 2;
-      });
-      targetCtx.restore();
-    }
-
-    async function renderStrip() {
-      const spec = getSlotSpec();
-      const { layout, slotW, slotH, pad, gap, headerH, footerH, totalW, totalH } = spec;
-
-      if (stripCanvas.width !== totalW || stripCanvas.height !== totalH) {
-        stripCanvas.width = totalW;
-        stripCanvas.height = totalH;
-      }
-
-      canvasDimText.textContent = `Ukuran hasil: ${totalW} × ${totalH} px`;
-      overlaySizeHint.innerHTML = `Buat desain PNG transparan di Canva/Photoshop ukuran <strong>${totalW} × ${totalH} px</strong> agar pas sempurna di atas foto.`;
-
-      // 1. Background
-      ctx.save();
-      if (state.bgMode === 'solid') {
-        ctx.fillStyle = state.frameColor;
-        ctx.fillRect(0, 0, totalW, totalH);
-      } else if (state.bgMode === 'gradient') {
-        let g;
-        if (state.gradDir === 'horizontal') {
-          g = ctx.createLinearGradient(0, 0, totalW, 0);
-        } else if (state.gradDir === 'diagonal') {
-          g = ctx.createLinearGradient(0, 0, totalW, totalH);
-        } else {
-          g = ctx.createLinearGradient(0, 0, 0, totalH);
-        }
-        g.addColorStop(0, state.gradColor1);
-        g.addColorStop(1, state.gradColor2);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, totalW, totalH);
-      } else if (state.bgMode === 'image') {
-        ctx.fillStyle = state.frameColor;
-        ctx.fillRect(0, 0, totalW, totalH);
-        if (customBgImg) {
-          drawImageCover(ctx, customBgImg, 0, 0, totalW, totalH);
-          if (state.bgDim > 0) {
-            ctx.fillStyle = `rgba(0,0,0,${state.bgDim / 100})`;
-            ctx.fillRect(0, 0, totalW, totalH);
-          }
-        }
-      }
-      ctx.restore();
-
-      // 2. Pola / Tekstur
-      drawPattern(ctx, totalW, totalH);
-
-      // 3. Judul Atas (Header)
-      if (state.headerText.trim()) {
-        ctx.save();
-        ctx.fillStyle = state.textColor;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `700 ${Math.max(26, Math.round(state.fontSize * 0.72))}px "${state.fontFamily}", sans-serif`;
-        ctx.fillText(state.headerText.trim(), totalW / 2, pad + headerH * 0.44);
-        ctx.restore();
-      }
-
-      // 4. Gambar Slot Foto (Anti-Stretch)
-      for (let i = 0; i < layout.slots; i++) {
-        const col = i % layout.cols;
-        const row = Math.floor(i / layout.cols);
-        const x = pad + col * (slotW + gap);
-        const y = pad + headerH + row * (slotH + gap);
-
-        if (state.photoBorderOn) {
-          ctx.save();
-          const bw = state.photoBorderWidth;
-          roundedRectPath(ctx, x - bw, y - bw, slotW + bw * 2, slotH + bw * 2, state.photoRadius + bw * 0.6);
-          ctx.fillStyle = state.photoBorderColor;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        if (rawPhotos[i]) {
-          const img = await loadImageCached(rawPhotos[i]);
-          if (img) {
-            drawFilteredPhotoSlot(ctx, img, x, y, slotW, slotH, state.photoRadius);
-            drawStickerGlyph(ctx, x, y, slotW, slotH, i);
-          }
-        } else {
-          ctx.save();
-          roundedRectPath(ctx, x, y, slotW, slotH, state.photoRadius);
-          ctx.fillStyle = (state.bgMode === 'solid' && getLuminance(state.frameColor) < 0.35)
-            ? 'rgba(255,255,255,0.12)'
-            : 'rgba(124,112,107,0.12)';
-          ctx.fill();
-          ctx.fillStyle = state.textColor;
-          ctx.globalAlpha = 0.35;
-          ctx.font = '600 44px "DM Sans", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(i + 1), x + slotW / 2, y + slotH / 2);
-          ctx.restore();
-        }
-      }
-
-      // 5. Stiker di sudut frame luar jika dipilih
-      const symbol = state.customEmoji.trim() || STICKER_MAP[state.sticker];
-      if (symbol && state.stickerPos === 'frameCorners') {
-        ctx.save();
-        ctx.font = '56px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = state.patternColor;
-        ctx.fillText(symbol, pad + 18, pad + 26);
-        ctx.fillText(symbol, totalW - pad - 18, pad + 26);
-        ctx.fillText(symbol, pad + 18, totalH - pad - 20);
-        ctx.fillText(symbol, totalW - pad - 18, totalH - pad - 20);
-        ctx.restore();
-      }
-
-      // 6. Custom PNG Overlay Frame (Transparan) di atas foto
-      if (customOverlayImg) {
-        ctx.drawImage(customOverlayImg, 0, 0, totalW, totalH);
-      }
-
-      // 7. Area Teks Footer
-      const footerTop = totalH - footerH;
-      const centerX = totalW / 2;
-      ctx.save();
-      ctx.fillStyle = state.textColor;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      let curY = footerTop + (state.showBarcode ? footerH * 0.28 : footerH * 0.38);
-
-      const mainText = state.captionText.trim();
-      if (mainText) {
-        ctx.font = `700 ${state.fontSize}px "${state.fontFamily}", Georgia, serif`;
-        ctx.fillText(mainText, centerX, curY, totalW - pad * 1.4);
-        curY += state.fontSize * 0.92;
-      }
-
-      if (state.subCaptionText.trim()) {
-        ctx.globalAlpha = 0.8;
-        ctx.font = `500 ${Math.max(18, Math.round(state.fontSize * 0.52))}px "DM Sans", sans-serif`;
-        ctx.fillText(state.subCaptionText.trim(), centerX, curY, totalW - pad * 1.4);
-        curY += Math.max(24, state.fontSize * 0.62);
-      }
-
-      if (state.showDate) {
-        ctx.globalAlpha = 0.68;
-        ctx.font = '500 22px "DM Sans", sans-serif';
-        ctx.fillText(getFormattedDate(), centerX, curY);
-        curY += 28;
-      }
-
-      if (state.showBarcode) {
-        drawMiniBarcode(ctx, centerX, Math.min(totalH - 42, curY - 4), state.textColor);
-      }
-      ctx.restore();
-
-      updateExportButtons();
-    }
-
-    function updateExportButtons() {
-      const needed = LAYOUTS[state.layout].slots;
-      const filled = rawPhotos.slice(0, needed).filter(Boolean).length;
-      shotCountText.textContent = `${filled} / ${needed} foto`;
-      const hasAny = filled > 0;
-      btnDownloadPng.disabled = !hasAny;
-      btnDownloadJpg.disabled = !hasAny;
-      btnShare.disabled = !(hasAny && navigator.share);
-    }
-
-    function updateThumbs() {
-      const needed = LAYOUTS[state.layout].slots;
-      const cssFilter = buildCombinedCssFilter();
-      thumbsEl.style.gridTemplateColumns = `repeat(${needed}, 1fr)`;
-      thumbsEl.innerHTML = '';
-
-      for (let i = 0; i < needed; i++) {
-        const div = document.createElement('div');
-        div.className = 'thumb' + (rawPhotos[i] ? ' filled' : '');
-        div.style.aspectRatio = state.aspectRatio.replace(':', ' / ');
-        div.title = rawPhotos[i] ? `Klik untuk ganti/retake foto #${i + 1}` : `Klik untuk upload foto #${i + 1}`;
-
-        if (rawPhotos[i]) {
-          const img = document.createElement('img');
-          img.src = rawPhotos[i];
-          img.style.filter = cssFilter;
-          div.appendChild(img);
-
-          const badge = document.createElement('span');
-          badge.className = 'thumb-badge';
-          badge.textContent = 'Ganti';
-          div.appendChild(badge);
-        } else {
-          div.innerHTML = `<span>${i + 1}</span>`;
-        }
-
-        div.addEventListener('click', () => {
-          if (stream && !isBusy) {
-            retakeSingleSlot(i);
-          } else {
-            retakeSlotIndex = i;
-            document.getElementById('singleSlotUpload').click();
-          }
-        });
-        thumbsEl.appendChild(div);
-      }
-      updateExportButtons();
-    }
-
-    // =====================================================
-    // KAMERA WEBRTC & PENGAMBILAN FOTO
-    // =====================================================
-    async function startCamera() {
-      clearAlert();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showAlert('Browser ini tidak mendukung akses kamera WebRTC atau halaman tidak dibuka lewat HTTPS.');
-        return;
-      }
-      try {
-        if (stream) {
-          stream.getTracks().forEach(t => t.stop());
-        }
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
-          audio: false
-        });
-        video.srcObject = stream;
-        camPlaceholder.style.display = 'none';
-        applyMirrorTransform();
-        statusPill.textContent = 'Kamera Aktif';
-        btnCapture.disabled = false;
-        btnSingle.disabled = false;
-        btnStartCam.textContent = 'Restart Kamera';
-        applyLiveFilterPreview();
-      } catch (err) {
-        statusPill.textContent = 'Kamera Gagal';
-        showAlert('Tidak dapat mengakses kamera. Pastikan Anda membuka halaman melalui HTTPS (mis. GitHub Pages) dan mengizinkan akses kamera.');
-      }
-    }
-
-    function applyMirrorTransform() {
-      const doMirror = facingMode === 'user' && mirrorToggle.checked;
-      video.style.transform = doMirror ? 'scaleX(-1)' : 'none';
-    }
-
-    function runCountdown(seconds) {
-      return new Promise(resolve => {
-        let count = seconds;
-        countdownOverlay.style.display = 'flex';
-        countdownOverlay.textContent = count;
-        const timer = setInterval(() => {
-          count--;
-          if (count <= 0) {
-            clearInterval(timer);
-            countdownOverlay.style.display = 'none';
-            resolve();
-          } else {
-            countdownOverlay.textContent = count;
-          }
-        }, 1000);
-      });
-    }
-
-    function captureRawFrame() {
-      playShutterSound();
-      flash.classList.add('active');
-      setTimeout(() => flash.classList.remove('active'), 160);
-
-      const w = video.videoWidth || 1280;
-      const h = video.videoHeight || 720;
-      const off = document.createElement('canvas');
-      off.width = w;
-      off.height = h;
-      const octx = off.getContext('2d');
-
-      const doMirror = facingMode === 'user' && mirrorToggle.checked;
-      if (doMirror) {
-        octx.translate(w, 0);
-        octx.scale(-1, 1);
-      }
-      octx.drawImage(video, 0, 0, w, h);
-      return off.toDataURL('image/jpeg', 0.94);
-    }
-
-    async function captureSequence() {
-      if (isBusy || !stream) return;
-      isBusy = true;
-      btnCapture.disabled = true;
-      btnSingle.disabled = true;
-      const totalSlots = LAYOUTS[state.layout].slots;
-      const secs = parseInt(timerSelect.value, 10) || 3;
-
-      rawPhotos = [null, null, null, null];
-      updateThumbs();
-
-      for (let i = 0; i < totalSlots; i++) {
-        statusPill.textContent = `Bersiap Foto ${i + 1} / ${totalSlots}`;
-        await runCountdown(secs);
-        rawPhotos[i] = captureRawFrame();
-        updateThumbs();
-        await renderStrip();
-      }
-
-      statusPill.textContent = 'Selesai! Siap Diunduh';
-      btnCapture.disabled = false;
-      btnSingle.disabled = false;
-      isBusy = false;
-    }
-
-    async function captureNextEmpty() {
-      if (isBusy || !stream) return;
-      const totalSlots = LAYOUTS[state.layout].slots;
-      let idx = rawPhotos.slice(0, totalSlots).findIndex(p => !p);
-      if (idx === -1) idx = totalSlots - 1;
-      await retakeSingleSlot(idx);
-    }
-
-    async function retakeSingleSlot(idx) {
-      if (isBusy || !stream) return;
-      isBusy = true;
-      btnCapture.disabled = true;
-      btnSingle.disabled = true;
-      const totalSlots = LAYOUTS[state.layout].slots;
-      const secs = parseInt(timerSelect.value, 10) || 3;
-
-      statusPill.textContent = `Foto ${idx + 1} / ${totalSlots}`;
-      await runCountdown(secs);
-      rawPhotos[idx] = captureRawFrame();
-      updateThumbs();
-      await renderStrip();
-
-      const filled = rawPhotos.slice(0, totalSlots).filter(Boolean).length;
-      statusPill.textContent = filled === totalSlots ? 'Semua Foto Lengkap!' : `${filled} / ${totalSlots} Terambil`;
-      btnCapture.disabled = false;
-      btnSingle.disabled = false;
-      isBusy = false;
-    }
-
-    // =====================================================
-    // INISIALISASI UI DINAMIS & EVENT LISTENERS
-    // =====================================================
-    function initFilterGrid() {
-      const grid = document.getElementById('filterGrid');
-      document.getElementById('filterCount').textContent = FILTERS.length;
-      grid.innerHTML = '';
-      FILTERS.forEach(f => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'filter-chip' + (f.id === state.filterId ? ' active' : '');
-        btn.dataset.filterId = f.id;
-        btn.innerHTML = `<div class="filter-swatch" style="background:${f.swatch};"></div><span>${f.name}</span>`;
-        btn.addEventListener('click', () => {
-          state.filterId = f.id;
-          grid.querySelectorAll('.filter-chip').forEach(el => el.classList.remove('active'));
-          btn.classList.add('active');
-          applyLiveFilterPreview();
-          renderStrip();
-        });
-        grid.appendChild(btn);
-      });
-    }
-
-    function initPresetColors() {
-      const group = document.getElementById('presetColorGroup');
-      group.innerHTML = '';
-      PRESET_COLORS.forEach(p => {
-        const sw = document.createElement('button');
-        sw.type = 'button';
-        sw.className = 'swatch' + (p.color === state.frameColor ? ' active' : '');
-        sw.style.background = p.color;
-        sw.title = p.label;
-        sw.addEventListener('click', () => {
-          group.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
-          sw.classList.add('active');
-          state.bgMode = 'solid';
-          state.frameColor = p.color;
-          state.textColor = p.text;
-          state.patternColor = p.pat;
-          syncControlsFromState();
-          renderStrip();
-        });
-        group.appendChild(sw);
-      });
-    }
-
-    function syncControlsFromState() {
-      // Layout & Ratio
-      document.querySelectorAll('#layoutGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.layout === state.layout));
-      document.querySelectorAll('#ratioGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.ratio === state.aspectRatio));
-      // Filter
-      document.querySelectorAll('#filterGrid .filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filterId === state.filterId));
-      document.getElementById('adjBright').value = state.adjBright;
-      document.getElementById('valBright').textContent = state.adjBright + '%';
-      document.getElementById('adjContrast').value = state.adjContrast;
-      document.getElementById('valContrast').textContent = state.adjContrast + '%';
-      document.getElementById('adjSat').value = state.adjSat;
-      document.getElementById('valSat').textContent = state.adjSat + '%';
-      document.getElementById('adjGrain').value = state.adjGrain;
-      document.getElementById('valGrain').textContent = state.adjGrain + '%';
-      // BG Mode
-      document.querySelectorAll('#bgModeGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.bgmode === state.bgMode));
-      document.getElementById('bgSolidBox').style.display = state.bgMode === 'solid' ? 'block' : 'none';
-      document.getElementById('bgGradBox').style.display = state.bgMode === 'gradient' ? 'block' : 'none';
-      document.getElementById('bgImgBox').style.display = state.bgMode === 'image' ? 'block' : 'none';
-      document.getElementById('frameColorPicker').value = state.frameColor;
-      document.getElementById('frameColorHex').textContent = state.frameColor.toUpperCase();
-      document.getElementById('gradColor1').value = state.gradColor1;
-      document.getElementById('gradHex1').textContent = state.gradColor1.toUpperCase();
-      document.getElementById('gradColor2').value = state.gradColor2;
-      document.getElementById('gradHex2').textContent = state.gradColor2.toUpperCase();
-      document.getElementById('gradDir').value = state.gradDir;
-      document.getElementById('bgDim').value = state.bgDim;
-      document.getElementById('valBgDim').textContent = state.bgDim + '%';
-      // Pattern
-      document.querySelectorAll('#patternGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.pattern === state.pattern));
-      document.getElementById('patternColor').value = state.patternColor;
-      document.getElementById('patternHex').textContent = state.patternColor.toUpperCase();
-      document.getElementById('patternAlpha').value = state.patternAlpha;
-      document.getElementById('valPatAlpha').textContent = state.patternAlpha + '%';
-      // Geometry
-      document.getElementById('framePad').value = state.framePad;
-      document.getElementById('valPad').textContent = state.framePad + 'px';
-      document.getElementById('frameGap').value = state.frameGap;
-      document.getElementById('valGap').textContent = state.frameGap + 'px';
-      document.getElementById('photoRadius').value = state.photoRadius;
-      document.getElementById('valRadius').textContent = state.photoRadius + 'px';
-      document.getElementById('footerHeight').value = state.footerHeight;
-      document.getElementById('valFooter').textContent = state.footerHeight + 'px';
-      document.getElementById('photoBorderOn').checked = state.photoBorderOn;
-      document.getElementById('photoBorderColor').value = state.photoBorderColor;
-      document.getElementById('photoBorderWidth').value = state.photoBorderWidth;
-      // Text & Stickers
-      document.getElementById('headerInput').value = state.headerText;
-      document.getElementById('captionInput').value = state.captionText;
-      document.getElementById('subCaptionInput').value = state.subCaptionText;
-      document.getElementById('fontSelect').value = state.fontFamily;
-      document.getElementById('fontSizeSlider').value = state.fontSize;
-      document.getElementById('valFontSize').textContent = state.fontSize + 'px';
-      document.getElementById('textColorPicker').value = state.textColor;
-      document.getElementById('textColorHex').textContent = state.textColor.toUpperCase();
-      document.getElementById('showDate').checked = state.showDate;
-      document.getElementById('dateFormat').value = state.dateFormat;
-      document.getElementById('showBarcode').checked = state.showBarcode;
-      document.querySelectorAll('#stickerGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.sticker === state.sticker));
-      document.getElementById('customEmojiInput').value = state.customEmoji;
-      document.getElementById('stickerPos').value = state.stickerPos;
-
-      updateCameraRatioUI();
-      applyLiveFilterPreview();
-    }
-
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
-      });
-    });
-
-    // Camera buttons
-    btnStartCam.addEventListener('click', startCamera);
-    btnSwitchCam.addEventListener('click', () => {
-      facingMode = facingMode === 'user' ? 'environment' : 'user';
-      if (stream) startCamera();
-    });
-    mirrorToggle.addEventListener('change', applyMirrorTransform);
-    btnCapture.addEventListener('click', captureSequence);
-    btnSingle.addEventListener('click', captureNextEmpty);
-    btnReset.addEventListener('click', () => {
-      rawPhotos = [null, null, null, null];
-      updateThumbs();
-      renderStrip();
-      statusPill.textContent = stream ? 'Kamera Aktif' : 'Siap Memulai';
-    });
-
-    // Layout & Ratio
-    document.querySelectorAll('#layoutGroup .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.layout = btn.dataset.layout;
-        syncControlsFromState();
-        renderStrip();
-      });
-    });
-
-    document.querySelectorAll('#ratioGroup .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.aspectRatio = btn.dataset.ratio;
-        syncControlsFromState();
-        renderStrip();
-      });
-    });
-
-    // Filter Adjustments
-    function bindSlider(id, key, labelId, suffix, extraCb) {
-      const el = document.getElementById(id);
-      el.addEventListener('input', () => {
-        state[key] = parseInt(el.value, 10);
-        if (labelId) document.getElementById(labelId).textContent = el.value + suffix;
-        if (extraCb) extraCb();
-        renderStrip();
-      });
-    }
-
-    bindSlider('adjBright', 'adjBright', 'valBright', '%', applyLiveFilterPreview);
-    bindSlider('adjContrast', 'adjContrast', 'valContrast', '%', applyLiveFilterPreview);
-    bindSlider('adjSat', 'adjSat', 'valSat', '%', applyLiveFilterPreview);
-    bindSlider('adjGrain', 'adjGrain', 'valGrain', '%', applyLiveFilterPreview);
-
-    document.getElementById('btnResetAdj').addEventListener('click', () => {
-      state.adjBright = 100;
-      state.adjContrast = 100;
-      state.adjSat = 100;
-      state.adjGrain = 0;
-      syncControlsFromState();
-      renderStrip();
-    });
-
-    // BG Mode & Custom Colors
-    document.querySelectorAll('#bgModeGroup .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.bgMode = btn.dataset.bgmode;
-        syncControlsFromState();
-        renderStrip();
-      });
-    });
-
-    function bindColor(id, key, hexId) {
-      const el = document.getElementById(id);
-      el.addEventListener('input', () => {
-        state[key] = el.value;
-        if (hexId) document.getElementById(hexId).textContent = el.value.toUpperCase();
-        renderStrip();
-      });
-    }
-
-    bindColor('frameColorPicker', 'frameColor', 'frameColorHex');
-    bindColor('gradColor1', 'gradColor1', 'gradHex1');
-    bindColor('gradColor2', 'gradColor2', 'gradHex2');
-    bindColor('patternColor', 'patternColor', 'patternHex');
-    bindColor('textColorPicker', 'textColor', 'textColorHex');
-    bindColor('photoBorderColor', 'photoBorderColor', null);
-
-    document.getElementById('gradDir').addEventListener('change', (e) => {
-      state.gradDir = e.target.value;
-      renderStrip();
-    });
-
-    document.getElementById('btnAutoTextColor').addEventListener('click', () => {
-      const lum = getLuminance(state.frameColor);
-      state.textColor = lum < 0.48 ? '#FFFFFF' : '#2C2523';
-      syncControlsFromState();
-      renderStrip();
-    });
-
-    // Patterns & Geometry
-    document.querySelectorAll('#patternGroup .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.pattern = btn.dataset.pattern;
-        syncControlsFromState();
-        renderStrip();
-      });
-    });
-
-    bindSlider('bgDim', 'bgDim', 'valBgDim', '%');
-    bindSlider('patternAlpha', 'patternAlpha', 'valPatAlpha', '%');
-    bindSlider('framePad', 'framePad', 'valPad', 'px');
-    bindSlider('frameGap', 'frameGap', 'valGap', 'px');
-    bindSlider('photoRadius', 'photoRadius', 'valRadius', 'px');
-    bindSlider('footerHeight', 'footerHeight', 'valFooter', 'px');
-    bindSlider('photoBorderWidth', 'photoBorderWidth', null, '');
-    bindSlider('fontSizeSlider', 'fontSize', 'valFontSize', 'px');
-
-    document.getElementById('photoBorderOn').addEventListener('change', (e) => {
-      state.photoBorderOn = e.target.checked;
-      renderStrip();
-    });
-
-    // Text & Stickers
-    document.getElementById('headerInput').addEventListener('input', (e) => {
-      state.headerText = e.target.value;
-      renderStrip();
-    });
-    document.getElementById('captionInput').addEventListener('input', (e) => {
-      state.captionText = e.target.value;
-      renderStrip();
-    });
-    document.getElementById('subCaptionInput').addEventListener('input', (e) => {
-      state.subCaptionText = e.target.value;
-      renderStrip();
-    });
-    document.getElementById('fontSelect').addEventListener('change', async (e) => {
-      state.fontFamily = e.target.value;
-      try { await document.fonts.load(`700 40px "${state.fontFamily}"`); } catch (err) {}
-      renderStrip();
-    });
-    document.getElementById('showDate').addEventListener('change', (e) => {
-      state.showDate = e.target.checked;
-      renderStrip();
-    });
-    document.getElementById('dateFormat').addEventListener('change', (e) => {
-      state.dateFormat = e.target.value;
-      renderStrip();
-    });
-    document.getElementById('showBarcode').addEventListener('change', (e) => {
-      state.showBarcode = e.target.checked;
-      renderStrip();
-    });
-    document.querySelectorAll('#stickerGroup .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.sticker = btn.dataset.sticker;
-        state.customEmoji = '';
-        syncControlsFromState();
-        renderStrip();
-      });
-    });
-    document.getElementById('customEmojiInput').addEventListener('input', (e) => {
-      state.customEmoji = e.target.value;
-      renderStrip();
-    });
-    document.getElementById('stickerPos').addEventListener('change', (e) => {
-      state.stickerPos = e.target.value;
-      renderStrip();
-    });
-
-    // Uploads (Photos, Background, Overlay PNG)
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById('btnUploadPhotos').addEventListener('click', () => {
-      document.getElementById('photoUploadInput').click();
-    });
-
-    document.getElementById('photoUploadInput').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []).slice(0, 4);
-      if (!files.length) return;
-      for (let i = 0; i < files.length; i++) {
-        rawPhotos[i] = await readFileAsDataUrl(files[i]);
-      }
-      e.target.value = '';
-      updateThumbs();
-      await renderStrip();
-      showAlert(`${files.length} foto berhasil dimuat! Klik foto kecil di kanan jika ingin menukar salah satunya.`, 'info');
-    });
-
-    document.getElementById('singleSlotUpload').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file || retakeSlotIndex === null) return;
-      rawPhotos[retakeSlotIndex] = await readFileAsDataUrl(file);
-      retakeSlotIndex = null;
-      e.target.value = '';
-      updateThumbs();
-      await renderStrip();
-    });
-
-    document.getElementById('btnUploadBg').addEventListener('click', () => {
-      document.getElementById('bgUploadInput').click();
-    });
-
-    document.getElementById('bgUploadInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const dataUrl = await readFileAsDataUrl(file);
-      customBgImg = await loadImageCached(dataUrl);
-      state.bgMode = 'image';
-      document.getElementById('bgImgName').textContent = file.name;
-      document.getElementById('btnClearBg').style.display = 'inline-flex';
-      syncControlsFromState();
-      renderStrip();
-      e.target.value = '';
-    });
-
-    document.getElementById('btnClearBg').addEventListener('click', () => {
-      customBgImg = null;
-      document.getElementById('bgImgName').textContent = 'Belum ada gambar';
-      document.getElementById('btnClearBg').style.display = 'none';
-      state.bgMode = 'solid';
-      syncControlsFromState();
-      renderStrip();
-    });
-
-    document.getElementById('btnUploadOverlay').addEventListener('click', () => {
-      document.getElementById('overlayUploadInput').click();
-    });
-
-    document.getElementById('overlayUploadInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const dataUrl = await readFileAsDataUrl(file);
-      customOverlayImg = await loadImageCached(dataUrl);
-      document.getElementById('overlayName').textContent = file.name;
-      document.getElementById('btnClearOverlay').style.display = 'inline-flex';
-      renderStrip();
-      e.target.value = '';
-    });
-
-    document.getElementById('btnClearOverlay').addEventListener('click', () => {
-      customOverlayImg = null;
-      document.getElementById('overlayName').textContent = 'Belum ada overlay';
-      document.getElementById('btnClearOverlay').style.display = 'none';
-      renderStrip();
-    });
-
-    // Save / Load Custom Frame Templates (localStorage + JSON)
-    const TPL_KEY = 'da_booth_custom_frames_v1';
-
-    function getSavedTemplates() {
-      try {
-        return JSON.parse(localStorage.getItem(TPL_KEY) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function renderSavedTemplates() {
-      const wrap = document.getElementById('savedTemplates');
-      const list = getSavedTemplates();
-      wrap.innerHTML = '';
-      if (!list.length) return;
-      list.forEach((item, idx) => {
-        const pill = document.createElement('div');
-        pill.className = 'template-pill';
-        const loadBtn = document.createElement('button');
-        loadBtn.type = 'button';
-        loadBtn.className = 'load-tpl';
-        loadBtn.textContent = item.name;
-        loadBtn.addEventListener('click', () => {
-          Object.assign(state, item.config);
-          syncControlsFromState();
-          renderStrip();
-          showAlert(`Template "${item.name}" berhasil diterapkan!`, 'info');
-        });
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'del-tpl';
-        delBtn.textContent = '×';
-        delBtn.title = 'Hapus template';
-        delBtn.addEventListener('click', () => {
-          const next = getSavedTemplates().filter((_, i) => i !== idx);
-          localStorage.setItem(TPL_KEY, JSON.stringify(next));
-          renderSavedTemplates();
-        });
-        pill.appendChild(loadBtn);
-        pill.appendChild(delBtn);
-        wrap.appendChild(pill);
-      });
-    }
-
-    document.getElementById('btnSaveTpl').addEventListener('click', () => {
-      const input = document.getElementById('templateName');
-      const name = input.value.trim() || `Frame Custom ${getSavedTemplates().length + 1}`;
-      const list = getSavedTemplates();
-      const copy = { ...state };
-      if (copy.bgMode === 'image' && !customBgImg) copy.bgMode = 'solid';
-      list.push({ name, config: copy });
-      try {
-        localStorage.setItem(TPL_KEY, JSON.stringify(list));
-        input.value = '';
-        renderSavedTemplates();
-        showAlert(`Template "${name}" tersimpan di browser ini.`, 'info');
-      } catch (err) {
-        showAlert('Penyimpanan browser penuh. Hapus beberapa template lama.');
-      }
-    });
-
-    document.getElementById('btnExportTpl').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ app: 'D.A Booth', version: 2, config: state }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'da-booth-custom-frame.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-    document.getElementById('btnImportTpl').addEventListener('click', () => {
-      document.getElementById('importTplInput').click();
-    });
-
-    document.getElementById('importTplInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        if (data && data.config) {
-          Object.assign(state, data.config);
-          if (state.bgMode === 'image' && !customBgImg) state.bgMode = 'solid';
-          syncControlsFromState();
-          renderStrip();
-          showAlert('Template JSON berhasil dimuat!', 'info');
-        } else {
-          showAlert('Format file JSON tidak valid.');
-        }
-      } catch (err) {
-        showAlert('Gagal membaca file JSON template.');
-      }
-      e.target.value = '';
-    });
-
-    // Download & Share
-    function downloadStrip(mime, ext, quality) {
-      const a = document.createElement('a');
-      a.download = `da-booth-${Date.now()}.${ext}`;
-      a.href = quality ? stripCanvas.toDataURL(mime, quality) : stripCanvas.toDataURL(mime);
-      a.click();
-    }
-
-    btnDownloadPng.addEventListener('click', () => downloadStrip('image/png', 'png'));
-    btnDownloadJpg.addEventListener('click', () => downloadStrip('image/jpeg', 'jpg', 0.94));
-
-    btnShare.addEventListener('click', () => {
-      if (!navigator.share) return;
-      stripCanvas.toBlob(async blob => {
-        if (!blob) return;
-        const file = new File([blob], 'da-booth.png', { type: 'image/png' });
-        try {
-          await navigator.share({ files: [file], title: 'D.A Booth Photo' });
-        } catch (e) {}
-      }, 'image/png');
-    });
-
-    // Bootstrap
-    initFilterGrid();
-    initPresetColors();
-    renderSavedTemplates();
-    syncControlsFromState();
-    renderStrip();
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => renderStrip());
-    }
-  </script>
-</body>
-</html>
+    const LOGO_DATA_URI = "data:image/webp;base64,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
