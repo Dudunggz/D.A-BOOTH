@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>D.A Booth — Korean 4-Cut Web Photobooth</title>
+  <title>D.A Booth — Custom Korean 4-Cut Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #FAF6F1;
       --card: #FFFFFF;
+      --card-soft: #FDFBF8;
       --border: #E8E0D5;
       --text: #2C2523;
       --muted: #7C706B;
       --accent: #E8A0BF;
       --accent-dark: #D17FA4;
       --accent-soft: #FCEEF4;
+      --lav: #CBAACB;
       --shadow: 0 10px 30px rgba(44, 37, 35, 0.06);
       --radius: 20px;
     }
@@ -38,16 +40,17 @@
     }
 
     header {
-      padding: 16px 24px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(10px);
+      padding: 14px 22px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
     }
 
     .brand {
@@ -61,26 +64,33 @@
       color: #fff;
       font-weight: 700;
       font-size: 13px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      letter-spacing: 0.5px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 4px 12px rgba(232, 160, 191, 0.35);
     }
 
     .brand-title {
       font-family: 'Playfair Display', serif;
       font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.2px;
+      font-weight: 700;
+      line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     main {
       flex: 1;
-      max-width: 1120px;
+      max-width: 1220px;
       width: 100%;
       margin: 0 auto;
       padding: 20px 16px 40px;
@@ -88,14 +98,17 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 940px) {
       .grid {
         grid-template-columns: 1fr;
+      }
+      .preview-card {
+        position: static !important;
       }
     }
 
@@ -103,20 +116,37 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       box-shadow: var(--shadow);
+    }
+
+    .preview-card {
+      position: sticky;
+      top: 84px;
+    }
+
+    /* Camera Stage */
+    .camera-stage {
+      display: flex;
+      justify-content: center;
+      background: #171413;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 0;
     }
 
     .camera-wrap {
       position: relative;
       width: 100%;
+      max-height: 62vh;
       aspect-ratio: 4 / 3;
       background: #1B1817;
-      border-radius: 16px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      margin: 0 auto;
+      transition: aspect-ratio 0.2s ease;
     }
 
     video {
@@ -124,7 +154,44 @@
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
-      transition: filter 0.2s ease;
+      transition: filter 0.15s ease;
+    }
+
+    .live-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .live-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #DDD5CE;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      z-index: 4;
+      background: radial-gradient(circle at center, #2B2523 0%, #171413 100%);
+    }
+
+    .camera-placeholder svg {
+      opacity: 0.65;
     }
 
     .countdown-overlay {
@@ -136,9 +203,9 @@
       font-size: 96px;
       font-weight: 700;
       color: #fff;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-      background: rgba(0, 0, 0, 0.2);
-      z-index: 10;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.22);
+      z-index: 15;
     }
 
     .flash {
@@ -147,46 +214,125 @@
       background: #fff;
       opacity: 0;
       pointer-events: none;
-      z-index: 20;
-      transition: opacity 0.15s ease;
+      z-index: 25;
+      transition: opacity 0.12s ease;
     }
 
     .flash.active {
-      opacity: 0.95;
+      opacity: 0.96;
     }
 
     .status-pill {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(20, 17, 16, 0.65);
       color: #fff;
       font-size: 12px;
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
-      z-index: 5;
-      backdrop-filter: blur(6px);
+      z-index: 10;
+      backdrop-filter: blur(8px);
     }
 
+    .ratio-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Alert Toast */
+    .alert-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #FFF2F5;
+      border: 1px solid #F1C5D3;
+      color: #822F4F;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-box.info {
+      background: #F4F9F6;
+      border-color: #C7DDD0;
+      color: #2A543E;
+    }
+
+    /* Controls Bar */
     .controls-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-top: 14px;
       align-items: center;
       justify-content: space-between;
     }
 
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mini-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12.5px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inline-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .inline-ctrl select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Buttons */
     .btn {
       appearance: none;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: 12px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -202,8 +348,14 @@
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
     }
 
     .btn-primary {
@@ -213,28 +365,75 @@
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #423835;
-      border-color: #423835;
+      background: #443A37;
+      border-color: #443A37;
     }
 
     .btn-accent {
-      background: var(--accent);
+      background: linear-gradient(135deg, #EA9FC0, #D98FB2);
       color: #fff;
-      border-color: var(--accent);
+      border-color: #DF94B7;
     }
 
     .btn-accent:hover:not(:disabled) {
-      background: var(--accent-dark);
-      border-color: var(--accent-dark);
+      filter: brightness(0.95);
+    }
+
+    .btn-danger {
+      color: #A03A52;
+      border-color: #EBCAD3;
+      background: #FFF6F8;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #F4EFE9;
+      padding: 5px;
+      border-radius: 14px;
+      margin-top: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(44, 37, 35, 0.08);
+    }
+
+    .tab-panel {
+      display: none;
+      padding-top: 14px;
+    }
+
+    .tab-panel.active {
+      display: block;
     }
 
     .section-title {
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       color: var(--muted);
-      margin: 16px 0 8px;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .section-title:first-child {
@@ -244,25 +443,194 @@
     .pill-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .chip {
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
-      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:hover {
+      border-color: #D4C5B4;
     }
 
     .chip.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: #8A3A61;
+      color: #823359;
       font-weight: 600;
+    }
+
+    /* Filter Grid */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .filter-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .filter-chip:hover {
+      border-color: #D4C5B4;
+      transform: translateY(-1px);
+    }
+
+    .filter-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #823359;
+    }
+
+    .filter-swatch {
+      width: 100%;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    /* Sliders & Forms */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 560px) {
+      .slider-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .slider-item span.val {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-dark);
+      cursor: pointer;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    select.input-select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select.input-select:focus {
+      border-color: var(--accent);
+    }
+
+    .color-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      background: #fff;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 6px;
     }
 
     .swatch-group {
@@ -272,8 +640,8 @@
     }
 
     .swatch {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 2px solid #E2D9CE;
       cursor: pointer;
@@ -281,23 +649,64 @@
     }
 
     .swatch.active {
-      transform: scale(1.12);
+      transform: scale(1.14);
       border-color: var(--text);
+      box-shadow: 0 0 0 2px #fff inset;
     }
 
+    .sub-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .saved-templates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .template-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px 4px 12px;
+      font-size: 12px;
+    }
+
+    .template-pill button.load-tpl {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .template-pill button.del-tpl {
+      border: none;
+      background: #F4E6EC;
+      color: #933555;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* Preview Right Side */
     .preview-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-    }
-
-    #stripCanvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-      background: #fff;
+      gap: 12px;
     }
 
     .thumbs {
@@ -312,40 +721,85 @@
       border-radius: 10px;
       overflow: hidden;
       background: #F3EEE8;
-      border: 1px dashed #D8CEC2;
+      border: 1px dashed #D5CABD;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .thumb:hover {
+      border-color: var(--accent);
+    }
+
+    .thumb.filled {
+      border-style: solid;
+      border-color: #DFD5C9;
     }
 
     .thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
-    input[type="text"] {
+    .thumb .thumb-badge {
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      background: rgba(0, 0, 0, 0.58);
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .thumb:hover .thumb-badge {
+      opacity: 1;
+    }
+
+    .canvas-shell {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      background: repeating-conic-gradient(#F2ECE5 0% 25%, #FAF7F3 0% 50%) 50% / 16px 16px;
+      padding: 14px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--accent);
+    #stripCanvas {
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(44, 37, 35, 0.14);
+      background: #fff;
+    }
+
+    .meta-line {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
     .hint {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.4;
+      line-height: 1.45;
+      margin-top: 6px;
     }
 
     footer {
@@ -362,120 +816,1185 @@
       <div class="brand-badge">D.A</div>
       <div>
         <div class="brand-title">D.A Booth</div>
-        <div class="brand-sub">Minimalist Korean 4-Cut Studio</div>
+        <div class="brand-sub">Custom Korean 4-Cut Web Studio</div>
       </div>
     </div>
-    <button class="btn" id="btnSwitchCam" type="button">Ganti Kamera</button>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btnUploadPhotos" type="button">Upload Foto</button>
+      <button class="btn btn-sm" id="btnSwitchCam" type="button">Ganti Kamera</button>
+    </div>
   </header>
 
   <main>
     <div class="grid">
-      <!-- Kiri: Kamera & Kontrol -->
+      <!-- Kiri: Kamera & Customizer -->
       <section class="card">
-        <div class="camera-wrap">
-          <div class="status-pill" id="statusPill">Siap Memulai</div>
-          <video id="video" autoplay playsinline muted></video>
-          <div class="countdown-overlay" id="countdownOverlay">3</div>
-          <div class="flash" id="flash"></div>
+        <div class="camera-stage">
+          <div class="camera-wrap" id="cameraWrap">
+            <div class="status-pill" id="statusPill">Siap Memulai</div>
+            <div class="ratio-badge" id="ratioBadge">4:3 • Strip 4</div>
+            <div class="camera-placeholder" id="camPlaceholder">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <div style="font-weight:600; font-size:14px;">Klik "Aktifkan Kamera" untuk mulai foto</div>
+              <div style="font-size:12px; opacity:0.75;">Atau tekan "Upload Foto" untuk memakai foto dari galeri HP/PC</div>
+            </div>
+            <video id="video" autoplay playsinline muted></video>
+            <div class="live-tint" id="liveTint"></div>
+            <div class="live-vignette" id="liveVignette"></div>
+            <div class="countdown-overlay" id="countdownOverlay">3</div>
+            <div class="flash" id="flash"></div>
+          </div>
         </div>
+
+        <div class="alert-box" id="alertBox"></div>
 
         <div class="controls-row">
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div class="controls-left">
             <button class="btn btn-primary" id="btnStartCam" type="button">Aktifkan Kamera</button>
-            <button class="btn btn-accent" id="btnCapture" type="button" disabled>Mulai Foto Otomatis (4x)</button>
+            <button class="btn btn-accent" id="btnCapture" type="button" disabled>Mulai Otomatis (4x)</button>
             <button class="btn" id="btnSingle" type="button" disabled>Ambil 1 Foto</button>
           </div>
-          <button class="btn" id="btnReset" type="button">Ulangi</button>
+          <button class="btn btn-danger" id="btnReset" type="button">Reset</button>
         </div>
 
-        <div class="section-title">Filter Kamera</div>
-        <div class="pill-group" id="filterGroup">
-          <button class="chip active" data-filter="none">Normal</button>
-          <button class="chip" data-filter="brightness(1.08) contrast(0.95) saturate(1.12)">Soft Pink</button>
-          <button class="chip" data-filter="grayscale(100%) contrast(1.12)">B&W Classic</button>
-          <button class="chip" data-filter="sepia(0.28) brightness(1.05) contrast(1.05)">Vintage Cream</button>
-          <button class="chip" data-filter="contrast(1.1) saturate(1.25)">Vivid</button>
+        <div class="mini-options">
+          <label class="inline-ctrl">
+            Timer:
+            <select id="timerSelect">
+              <option value="2">2 dtk</option>
+              <option value="3" selected>3 dtk</option>
+              <option value="5">5 dtk</option>
+              <option value="10">10 dtk</option>
+            </select>
+          </label>
+          <label class="inline-ctrl">
+            <input type="checkbox" id="mirrorToggle" checked />
+            Mirror Kamera Depan
+          </label>
+          <label class="inline-ctrl">
+            <input type="checkbox" id="soundToggle" checked />
+            Suara Shutter
+          </label>
         </div>
 
-        <div class="section-title">Layout Frame</div>
-        <div class="pill-group" id="layoutGroup">
-          <button class="chip active" data-layout="strip">Strip 4-Cut (Vertikal)</button>
-          <button class="chip" data-layout="grid">Grid 2x2</button>
+        <!-- Tab Menu -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-filter" type="button">Layout & Filter</button>
+          <button class="tab-btn" data-tab="tab-frame" type="button">Custom Frame</button>
+          <button class="tab-btn" data-tab="tab-text" type="button">Teks & Stiker</button>
         </div>
 
-        <div class="section-title">Warna Frame</div>
-        <div class="swatch-group" id="colorGroup">
-          <button class="swatch active" data-color="#FFFFFF" data-text="#2C2523" style="background:#FFFFFF;" title="White"></button>
-          <button class="swatch" data-color="#F7F1E8" data-text="#3B312B" style="background:#F7F1E8;" title="Cream"></button>
-          <button class="swatch" data-color="#FCEEF4" data-text="#6B344E" style="background:#FCEEF4;" title="Pastel Pink"></button>
-          <button class="swatch" data-color="#EFEAF8" data-text="#473866" style="background:#EFEAF8;" title="Pastel Lavender"></button>
-          <button class="swatch" data-color="#E7F1EC" data-text="#2B493B" style="background:#E7F1EC;" title="Sage Mist"></button>
-          <button class="swatch" data-color="#221E1D" data-text="#FFFFFF" style="background:#221E1D;" title="Charcoal"></button>
+        <!-- TAB 1: LAYOUT & FILTER -->
+        <div class="tab-panel active" id="tab-filter">
+          <div class="section-title">Layout Strip Foto</div>
+          <div class="pill-group" id="layoutGroup">
+            <button class="chip active" data-layout="strip4" type="button">Strip 4-Cut</button>
+            <button class="chip" data-layout="strip3" type="button">Strip 3-Cut</button>
+            <button class="chip" data-layout="strip2" type="button">Strip 2-Cut</button>
+            <button class="chip" data-layout="grid2x2" type="button">Grid 2×2</button>
+            <button class="chip" data-layout="polaroid1" type="button">Polaroid (1)</button>
+          </div>
+
+          <div class="section-title">
+            <span>Rasio Foto (Anti Stretch)</span>
+            <span style="font-weight:500; text-transform:none;">Preview otomatis menyesuaikan</span>
+          </div>
+          <div class="pill-group" id="ratioGroup">
+            <button class="chip active" data-ratio="4:3" type="button">4:3 Landscape</button>
+            <button class="chip" data-ratio="1:1" type="button">1:1 Kotak</button>
+            <button class="chip" data-ratio="3:4" type="button">3:4 Portrait</button>
+          </div>
+
+          <div class="section-title">
+            <span>Filter Kamera (<span id="filterCount">20</span> Filter)</span>
+            <span id="activeFilterName" style="font-weight:600; color:var(--accent-dark); text-transform:none;">Normal</span>
+          </div>
+          <div class="filter-grid" id="filterGrid"></div>
+
+          <div class="sub-box">
+            <div class="section-title" style="margin-top:0;">
+              <span>Fine-Tune Filter Manual</span>
+              <button class="btn btn-sm" id="btnResetAdj" type="button">Reset</button>
+            </div>
+            <div class="slider-grid">
+              <div class="slider-item">
+                <label>Kecerahan <span class="val" id="valBright">100%</span></label>
+                <input type="range" id="adjBright" min="70" max="140" value="100" />
+              </div>
+              <div class="slider-item">
+                <label>Kontras <span class="val" id="valContrast">100%</span></label>
+                <input type="range" id="adjContrast" min="70" max="145" value="100" />
+              </div>
+              <div class="slider-item">
+                <label>Saturasi <span class="val" id="valSat">100%</span></label>
+                <input type="range" id="adjSat" min="0" max="160" value="100" />
+              </div>
+              <div class="slider-item">
+                <label>Film Grain <span class="val" id="valGrain">0%</span></label>
+                <input type="range" id="adjGrain" min="0" max="20" value="0" />
+              </div>
+            </div>
+          </div>
+          <p class="hint">Filter tetap bisa diubah <strong>setelah</strong> foto diambil tanpa perlu mengulang sesi!</p>
         </div>
 
-        <div class="section-title">Stiker & Teks Bawah</div>
-        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
-          <input type="text" id="captionInput" value="D.A Booth • DudungArtz" maxlength="40" placeholder="Tulis caption..." />
-          <div class="pill-group" id="stickerGroup">
-            <button class="chip active" data-sticker="none">Polos</button>
-            <button class="chip" data-sticker="hearts">♥</button>
-            <button class="chip" data-sticker="stars">✦</button>
-            <button class="chip" data-sticker="flowers">✿</button>
+        <!-- TAB 2: CUSTOM FRAME -->
+        <div class="tab-panel" id="tab-frame">
+          <div class="section-title">Warna Preset Cepat</div>
+          <div class="swatch-group" id="presetColorGroup"></div>
+
+          <div class="section-title">Background Frame</div>
+          <div class="pill-group" id="bgModeGroup">
+            <button class="chip active" data-bgmode="solid" type="button">Warna Solid</button>
+            <button class="chip" data-bgmode="gradient" type="button">Gradasi</button>
+            <button class="chip" data-bgmode="image" type="button">Upload Gambar Bg</button>
+          </div>
+
+          <div class="sub-box" id="bgSolidBox">
+            <div class="field-row">
+              <div class="field">
+                <label>Warna Frame Bebas</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="frameColorPicker" value="#FFFFFF" />
+                  <span id="frameColorHex">#FFFFFF</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Warna Teks Otomatis</label>
+                <button class="btn btn-sm" id="btnAutoTextColor" type="button" style="height:36px;">Sesuaikan Kontras Teks</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-box" id="bgGradBox" style="display:none;">
+            <div class="field-row">
+              <div class="field">
+                <label>Warna 1</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="gradColor1" value="#FCEEF4" />
+                  <span id="gradHex1">#FCEEF4</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Warna 2</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="gradColor2" value="#EFEAF8" />
+                  <span id="gradHex2">#EFEAF8</span>
+                </div>
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label>Arah Gradasi</label>
+              <select class="input-select" id="gradDir">
+                <option value="vertical">Vertikal (Atas → Bawah)</option>
+                <option value="diagonal">Diagonal (Pojok → Pojok)</option>
+                <option value="horizontal">Horizontal (Kiri → Kanan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-box" id="bgImgBox" style="display:none;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-sm btn-primary" id="btnUploadBg" type="button">Pilih Gambar Background</button>
+              <button class="btn btn-sm btn-danger" id="btnClearBg" type="button" style="display:none;">Hapus Bg</button>
+              <span id="bgImgName" style="font-size:12px; color:var(--muted);">Belum ada gambar</span>
+            </div>
+            <div class="slider-item" style="margin-top:10px;">
+              <label>Lapisan Overlay Gelap/Terang <span class="val" id="valBgDim">0%</span></label>
+              <input type="range" id="bgDim" min="0" max="60" value="0" />
+            </div>
+            <p class="hint">Gambar otomatis disesuaikan dengan mode <em>cover</em> agar tidak ter-stretch.</p>
+          </div>
+
+          <div class="section-title">Pola / Tekstur Frame</div>
+          <div class="pill-group" id="patternGroup">
+            <button class="chip active" data-pattern="none" type="button">Polos</button>
+            <button class="chip" data-pattern="dots" type="button">Polkadot</button>
+            <button class="chip" data-pattern="grid" type="button">Grid</button>
+            <button class="chip" data-pattern="gingham" type="button">Gingham</button>
+            <button class="chip" data-pattern="stripes" type="button">Garis</button>
+            <button class="chip" data-pattern="stars" type="button">Bintang</button>
+            <button class="chip" data-pattern="hearts" type="button">Hati</button>
+          </div>
+          <div class="field-row" style="margin-top:8px;">
+            <div class="field">
+              <label>Warna Pola</label>
+              <div class="color-input-wrap">
+                <input type="color" id="patternColor" value="#E8A0BF" />
+                <span id="patternHex">#E8A0BF</span>
+              </div>
+            </div>
+            <div class="slider-item" style="justify-content:center;">
+              <label>Ketebalan / Opasitas Pola <span class="val" id="valPatAlpha">25%</span></label>
+              <input type="range" id="patternAlpha" min="5" max="80" value="25" />
+            </div>
+          </div>
+
+          <div class="section-title">Ukuran, Jarak & Sudut Frame</div>
+          <div class="sub-box">
+            <div class="slider-grid">
+              <div class="slider-item">
+                <label>Padding Tepi <span class="val" id="valPad">46px</span></label>
+                <input type="range" id="framePad" min="16" max="100" value="46" />
+              </div>
+              <div class="slider-item">
+                <label>Jarak Antar Foto <span class="val" id="valGap">28px</span></label>
+                <input type="range" id="frameGap" min="8" max="70" value="28" />
+              </div>
+              <div class="slider-item">
+                <label>Sudut Melengkung <span class="val" id="valRadius">14px</span></label>
+                <input type="range" id="photoRadius" min="0" max="64" value="14" />
+              </div>
+              <div class="slider-item">
+                <label>Tinggi Area Teks <span class="val" id="valFooter">170px</span></label>
+                <input type="range" id="footerHeight" min="90" max="280" value="170" />
+              </div>
+            </div>
+            <div class="field-row" style="margin-top:10px; align-items:center;">
+              <label class="inline-ctrl" style="color:var(--text);">
+                <input type="checkbox" id="photoBorderOn" />
+                Tampilkan Garis Tepi Foto
+              </label>
+              <div class="color-input-wrap">
+                <input type="color" id="photoBorderColor" value="#FFFFFF" />
+                <input type="range" id="photoBorderWidth" min="2" max="18" value="6" style="flex:1;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Upload Frame PNG Transparan Sendiri (Canva / Photoshop)</div>
+          <div class="sub-box">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-sm btn-primary" id="btnUploadOverlay" type="button">Upload Overlay PNG</button>
+              <button class="btn btn-sm btn-danger" id="btnClearOverlay" type="button" style="display:none;">Hapus PNG</button>
+              <span id="overlayName" style="font-size:12px; color:var(--muted);">Belum ada overlay</span>
+            </div>
+            <p class="hint" id="overlaySizeHint">Buat desain PNG transparan di Canva/Photoshop dengan ukuran sesuai info di bawah preview agar pas sempurna di atas foto.</p>
+          </div>
+
+          <div class="section-title">Simpan & Bagikan Template Custom Frame</div>
+          <div class="sub-box">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="templateName" placeholder="Nama frame (mis. Ultah Pastel)" style="flex:1; min-width:140px;" />
+              <button class="btn btn-sm btn-accent" id="btnSaveTpl" type="button">Simpan</button>
+              <button class="btn btn-sm" id="btnExportTpl" type="button">Export JSON</button>
+              <button class="btn btn-sm" id="btnImportTpl" type="button">Import</button>
+            </div>
+            <div class="saved-templates" id="savedTemplates"></div>
+            <p class="hint">Template warna, pola, ukuran, font & stiker tersimpan di browser perangkat ini.</p>
           </div>
         </div>
-        <p class="hint">Semua foto diproses langsung di browser Anda (client-side) dan tidak dikirim ke server mana pun.</p>
+
+        <!-- TAB 3: TEKS & STIKER -->
+        <div class="tab-panel" id="tab-text">
+          <div class="field-row">
+            <div class="field">
+              <label>Judul Atas (Opsional)</label>
+              <input type="text" id="headerInput" maxlength="32" placeholder="mis. LIFE 4 CUTS" />
+            </div>
+            <div class="field">
+              <label>Caption Utama (Bawah)</label>
+              <input type="text" id="captionInput" value="D.A Booth • DudungArtz" maxlength="40" placeholder="Tulis caption..." />
+            </div>
+          </div>
+
+          <div class="field-row" style="margin-top:10px;">
+            <div class="field">
+              <label>Sub-Caption / Acara (Opsional)</label>
+              <input type="text" id="subCaptionInput" maxlength="42" placeholder="mis. Denpasar, Bali" />
+            </div>
+            <div class="field">
+              <label>Gaya Font</label>
+              <select class="input-select" id="fontSelect">
+                <option value="Playfair Display">Playfair Display (Serif Elegan)</option>
+                <option value="DM Sans">DM Sans (Minimalis Modern)</option>
+                <option value="Caveat">Caveat (Tulisan Tangan)</option>
+                <option value="Fredoka">Fredoka (Lucu Bulat)</option>
+                <option value="Space Mono">Space Mono (Retro Mono)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row" style="margin-top:10px;">
+            <div class="field">
+              <label>Warna Teks</label>
+              <div class="color-input-wrap">
+                <input type="color" id="textColorPicker" value="#2C2523" />
+                <span id="textColorHex">#2C2523</span>
+              </div>
+            </div>
+            <div class="slider-item" style="justify-content:center;">
+              <label>Ukuran Teks Utama <span class="val" id="valFontSize">42px</span></label>
+              <input type="range" id="fontSizeSlider" min="24" max="68" value="42" />
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+              <label class="inline-ctrl" style="color:var(--text);">
+                <input type="checkbox" id="showDate" checked />
+                Tanggal Otomatis
+              </label>
+              <select class="input-select" id="dateFormat" style="width:auto;">
+                <option value="id">23 Des 2026</option>
+                <option value="dot">2026.12.23</option>
+                <option value="slash">23/12/26</option>
+              </select>
+              <label class="inline-ctrl" style="color:var(--text);">
+                <input type="checkbox" id="showBarcode" />
+                Barcode Korea Mini
+              </label>
+            </div>
+          </div>
+
+          <div class="section-title">Stiker Sudut Foto</div>
+          <div class="pill-group" id="stickerGroup">
+            <button class="chip active" data-sticker="none" type="button">Polos</button>
+            <button class="chip" data-sticker="hearts" type="button">♥ Hati</button>
+            <button class="chip" data-sticker="stars" type="button">✦ Bintang</button>
+            <button class="chip" data-sticker="flowers" type="button">✿ Bunga</button>
+            <button class="chip" data-sticker="sparkles" type="button">✨ Sparkle</button>
+            <button class="chip" data-sticker="ribbons" type="button">🎀 Pita</button>
+            <button class="chip" data-sticker="paws" type="button">🐾 Paw</button>
+            <button class="chip" data-sticker="butterflies" type="button">🦋 Kupu-kupu</button>
+          </div>
+
+          <div class="field-row" style="margin-top:10px;">
+            <div class="field">
+              <label>Stiker Emoji Custom (opsional)</label>
+              <input type="text" id="customEmojiInput" maxlength="6" placeholder="mis. 🌸 atau 🎂" />
+            </div>
+            <div class="field">
+              <label>Posisi Stiker</label>
+              <select class="input-select" id="stickerPos">
+                <option value="corners">Sudut Tiap Foto</option>
+                <option value="alternating">Selang-Seling Lucu</option>
+                <option value="frameCorners">Sudut Frame Luar</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">Semua foto diproses 100% di sisi klien (browser Anda) dan tidak diunggah ke server mana pun.</p>
+        </div>
       </section>
 
       <!-- Kanan: Preview & Download -->
-      <aside class="card preview-area">
-        <div class="thumbs" id="thumbs">
-          <div class="thumb">1</div>
-          <div class="thumb">2</div>
-          <div class="thumb">3</div>
-          <div class="thumb">4</div>
+      <aside class="card preview-card preview-area">
+        <div class="thumbs" id="thumbs"></div>
+
+        <div class="canvas-shell">
+          <canvas id="stripCanvas" width="812" height="2450"></canvas>
         </div>
 
-        <canvas id="stripCanvas" width="420" height="1180"></canvas>
+        <div class="meta-line">
+          <span id="canvasDimText">Ukuran hasil: 812 × 2450 px</span>
+          <span id="shotCountText">0 / 4 foto</span>
+        </div>
 
         <div style="display:flex; gap:8px; width:100%;">
-          <button class="btn btn-primary" id="btnDownload" type="button" style="flex:1;" disabled>Download PNG</button>
+          <button class="btn btn-primary" id="btnDownloadPng" type="button" style="flex:1;" disabled>Download PNG</button>
+          <button class="btn" id="btnDownloadJpg" type="button" disabled>JPG</button>
           <button class="btn" id="btnShare" type="button" disabled>Bagikan</button>
         </div>
       </aside>
     </div>
   </main>
 
+  <!-- Hidden file inputs -->
+  <input type="file" id="photoUploadInput" accept="image/*" multiple hidden />
+  <input type="file" id="singleSlotUpload" accept="image/*" hidden />
+  <input type="file" id="bgUploadInput" accept="image/*" hidden />
+  <input type="file" id="overlayUploadInput" accept="image/png,image/webp" hidden />
+  <input type="file" id="importTplInput" accept="application/json" hidden />
+
   <footer>© 2026 D.A Booth by DudungArtz • Client-Side Web Photobooth</footer>
 
   <script>
+    // =====================================================
+    // DAFTAR 20 FILTER ESTETIK (CSS + TINT + VIGNETTE + GRAIN)
+    // =====================================================
+    const FILTERS = [
+      { id: 'normal',     name: 'Normal',         css: 'none',                                                           tint: null,                         blend: 'source-over', vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#F3ECE6,#DDD3CC)' },
+      { id: 'bright',     name: 'Studio Bright',  css: 'brightness(1.08) contrast(1.04) saturate(1.06)',                 tint: 'rgba(255,255,255,0.06)',     blend: 'screen',      vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFFFFF,#F5E8E2)' },
+      { id: 'milk',       name: 'Korean Milk',    css: 'brightness(1.12) contrast(0.88) saturate(0.82)',                 tint: 'rgba(255,246,242,0.18)',     blend: 'screen',      vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFF9F6,#EADFD8)' },
+      { id: 'softpink',   name: 'Soft Pink',      css: 'brightness(1.08) contrast(0.95) saturate(1.10)',                 tint: 'rgba(255,186,214,0.22)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFDCE9,#F3A8C6)' },
+      { id: 'peach',      name: 'Peach Glow',     css: 'brightness(1.07) contrast(0.97) saturate(1.16) sepia(0.08)',     tint: 'rgba(255,190,148,0.24)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FFE2CE,#F5B48E)' },
+      { id: 'rosegold',   name: 'Rose Gold',      css: 'brightness(1.05) contrast(1.02) saturate(1.06) sepia(0.18)',     tint: 'rgba(232,158,180,0.22)',     blend: 'overlay',     vig: 0.08, grain: 0,    swatch: 'linear-gradient(135deg,#F0C8D0,#C98B95)' },
+      { id: 'lavender',   name: 'Lavender Haze',  css: 'brightness(1.06) contrast(0.94) saturate(0.95)',                 tint: 'rgba(202,182,245,0.24)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#ECE4FB,#C7B3E8)' },
+      { id: 'matcha',     name: 'Matcha Soft',    css: 'brightness(1.05) contrast(0.95) saturate(0.92)',                 tint: 'rgba(170,214,180,0.22)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#E2F1E5,#9AC4A4)' },
+      { id: 'vintage',    name: 'Vintage Cream',  css: 'brightness(1.04) contrast(1.03) saturate(0.84) sepia(0.28)',     tint: 'rgba(250,232,190,0.18)',     blend: 'multiply',    vig: 0.18, grain: 0.03, swatch: 'linear-gradient(135deg,#F5E8C8,#CBB489)' },
+      { id: 'kodak',      name: 'Kodak Warm',     css: 'brightness(1.03) contrast(1.08) saturate(1.16) sepia(0.14)',     tint: 'rgba(255,196,108,0.18)',     blend: 'soft-light',  vig: 0.16, grain: 0.05, swatch: 'linear-gradient(135deg,#FFE0A3,#D99A4E)' },
+      { id: 'fuji',       name: 'Fuji Cool',      css: 'brightness(1.05) contrast(1.04) saturate(1.04)',                 tint: 'rgba(155,216,222,0.20)',     blend: 'soft-light',  vig: 0.08, grain: 0.04, swatch: 'linear-gradient(135deg,#D6F0F2,#7DAEB8)' },
+      { id: 'retro90s',   name: 'Retro 90s',      css: 'brightness(0.98) contrast(0.92) saturate(0.88) sepia(0.24)',     tint: 'rgba(235,205,155,0.18)',     blend: 'multiply',    vig: 0.28, grain: 0.08, swatch: 'linear-gradient(135deg,#DFCCA6,#9E825E)' },
+      { id: 'disposable', name: 'Disposable Cam', css: 'brightness(1.02) contrast(1.15) saturate(1.12) sepia(0.12)',     tint: 'rgba(130,205,155,0.12)',     blend: 'screen',      vig: 0.34, grain: 0.09, swatch: 'linear-gradient(135deg,#C4DEC8,#5D7B68)' },
+      { id: 'matte',      name: 'Matte Fade',     css: 'brightness(1.06) contrast(0.82) saturate(0.86)',                 tint: 'rgba(228,222,216,0.18)',     blend: 'screen',      vig: 0,    grain: 0.02, swatch: 'linear-gradient(135deg,#E7E2DD,#B7AFA9)' },
+      { id: 'vivid',      name: 'Vivid Pop',      css: 'brightness(1.04) contrast(1.14) saturate(1.34)',                 tint: null,                         blend: 'source-over', vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#FF9BB5,#7EC8E3)' },
+      { id: 'golden',     name: 'Golden Hour',    css: 'brightness(1.06) contrast(1.06) saturate(1.22) sepia(0.18)',     tint: 'rgba(255,172,84,0.24)',      blend: 'soft-light',  vig: 0.12, grain: 0,    swatch: 'linear-gradient(135deg,#FFD18C,#E08242)' },
+      { id: 'coolblue',   name: 'Icy Blue',       css: 'brightness(1.06) contrast(1.04) saturate(0.88)',                 tint: 'rgba(154,198,255,0.24)',     blend: 'soft-light',  vig: 0,    grain: 0,    swatch: 'linear-gradient(135deg,#DCEBFF,#82B0EC)' },
+      { id: 'bwclassic',  name: 'B&W Classic',    css: 'grayscale(100%) contrast(1.12) brightness(1.04)',                tint: null,                         blend: 'source-over', vig: 0.08, grain: 0.02, swatch: 'linear-gradient(135deg,#F0F0F0,#5E5E5E)' },
+      { id: 'bwnoir',     name: 'B&W Noir',       css: 'grayscale(100%) contrast(1.38) brightness(0.94)',                tint: null,                         blend: 'source-over', vig: 0.34, grain: 0.06, swatch: 'linear-gradient(135deg,#999999,#181818)' },
+      { id: 'bwsoft',     name: 'B&W Soft Film',  css: 'grayscale(100%) contrast(0.90) brightness(1.09)',                tint: 'rgba(232,226,220,0.16)',     blend: 'screen',      vig: 0.10, grain: 0.06, swatch: 'linear-gradient(135deg,#ECE9E6,#9A9692)' }
+    ];
+
+    const PRESET_COLORS = [
+      { label: 'White',           color: '#FFFFFF', text: '#2C2523', pat: '#E8A0BF' },
+      { label: 'Cream',           color: '#F7F1E8', text: '#3B312B', pat: '#C9B199' },
+      { label: 'Pastel Pink',     color: '#FCEEF4', text: '#6B344E', pat: '#E597B9' },
+      { label: 'Pastel Lavender', color: '#EFEAF8', text: '#473866', pat: '#B7A4DA' },
+      { label: 'Sage Mist',       color: '#E7F1EC', text: '#2B493B', pat: '#8FBAA4' },
+      { label: 'Sky Pastel',      color: '#EAF3FA', text: '#2E4963', pat: '#94BFE0' },
+      { label: 'Butter Cream',    color: '#FBF5DC', text: '#5E5125', pat: '#E3CB78' },
+      { label: 'Mocha',           color: '#4B3C35', text: '#F9F3EE', pat: '#C8B0A0' },
+      { label: 'Charcoal',        color: '#221E1D', text: '#FFFFFF', pat: '#F3B0C3' }
+    ];
+
+    const STICKER_MAP = {
+      none: '',
+      hearts: '♥',
+      stars: '✦',
+      flowers: '✿',
+      sparkles: '✨',
+      ribbons: '🎀',
+      paws: '🐾',
+      butterflies: '🦋'
+    };
+
+    const LAYOUTS = {
+      strip4:    { name: 'Strip 4',    slots: 4, cols: 1, rows: 4 },
+      strip3:    { name: 'Strip 3',    slots: 3, cols: 1, rows: 3 },
+      strip2:    { name: 'Strip 2',    slots: 2, cols: 1, rows: 2 },
+      grid2x2:   { name: 'Grid 2×2',   slots: 4, cols: 2, rows: 2 },
+      polaroid1: { name: 'Polaroid 1', slots: 1, cols: 1, rows: 1 }
+    };
+
+    // =====================================================
+    // STATE APLIKASI
+    // =====================================================
+    const state = {
+      layout: 'strip4',
+      aspectRatio: '4:3',
+      filterId: 'normal',
+      adjBright: 100,
+      adjContrast: 100,
+      adjSat: 100,
+      adjGrain: 0,
+      bgMode: 'solid',
+      frameColor: '#FFFFFF',
+      gradColor1: '#FCEEF4',
+      gradColor2: '#EFEAF8',
+      gradDir: 'vertical',
+      bgDim: 0,
+      pattern: 'none',
+      patternColor: '#E8A0BF',
+      patternAlpha: 25,
+      framePad: 46,
+      frameGap: 28,
+      photoRadius: 14,
+      footerHeight: 170,
+      photoBorderOn: false,
+      photoBorderColor: '#FFFFFF',
+      photoBorderWidth: 6,
+      headerText: '',
+      captionText: 'D.A Booth • DudungArtz',
+      subCaptionText: '',
+      fontFamily: 'Playfair Display',
+      fontSize: 42,
+      textColor: '#2C2523',
+      showDate: true,
+      dateFormat: 'id',
+      showBarcode: false,
+      sticker: 'none',
+      customEmoji: '',
+      stickerPos: 'corners'
+    };
+
+    // Foto raw disimpan di array agar ganti filter/ratio tidak bikin stretch
+    let rawPhotos = [null, null, null, null];
+    const imageCache = new Map();
+    let customBgImg = null;
+    let customOverlayImg = null;
+    let stream = null;
+    let facingMode = 'user';
+    let isBusy = false;
+    let retakeSlotIndex = null;
+
+    // Deteksi dukungan ctx.filter (fallback untuk browser lama)
+    const testCanvas = document.createElement('canvas');
+    testCanvas.width = 4; testCanvas.height = 4;
+    const testCtx = testCanvas.getContext('2d');
+    testCtx.filter = 'brightness(1.2)';
+    const supportsCtxFilter = testCtx.filter === 'brightness(1.2)';
+
+    // DOM References
     const video = document.getElementById('video');
+    const cameraWrap = document.getElementById('cameraWrap');
+    const camPlaceholder = document.getElementById('camPlaceholder');
+    const liveTint = document.getElementById('liveTint');
+    const liveVignette = document.getElementById('liveVignette');
     const statusPill = document.getElementById('statusPill');
+    const ratioBadge = document.getElementById('ratioBadge');
     const countdownOverlay = document.getElementById('countdownOverlay');
     const flash = document.getElementById('flash');
+    const alertBox = document.getElementById('alertBox');
     const stripCanvas = document.getElementById('stripCanvas');
     const ctx = stripCanvas.getContext('2d');
     const thumbsEl = document.getElementById('thumbs');
+    const canvasDimText = document.getElementById('canvasDimText');
+    const shotCountText = document.getElementById('shotCountText');
+    const overlaySizeHint = document.getElementById('overlaySizeHint');
 
     const btnStartCam = document.getElementById('btnStartCam');
     const btnSwitchCam = document.getElementById('btnSwitchCam');
     const btnCapture = document.getElementById('btnCapture');
     const btnSingle = document.getElementById('btnSingle');
     const btnReset = document.getElementById('btnReset');
-    const btnDownload = document.getElementById('btnDownload');
+    const btnDownloadPng = document.getElementById('btnDownloadPng');
+    const btnDownloadJpg = document.getElementById('btnDownloadJpg');
     const btnShare = document.getElementById('btnShare');
-    const captionInput = document.getElementById('captionInput');
+    const timerSelect = document.getElementById('timerSelect');
+    const mirrorToggle = document.getElementById('mirrorToggle');
+    const soundToggle = document.getElementById('soundToggle');
 
-    let stream = null;
-    let facingMode = 'user';
-    let photos = [];
-    let currentFilter = 'none';
-    let currentLayout = 'strip';
-    let frameColor = '#FFFFFF';
-    let frameTextColor = '#2C2523';
-    let currentSticker = 'none';
-    let isBusy = false;
+    // Noise texture cache untuk grain cepat & ringan
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 160;
+    grainCanvas.height = 160;
+    (function initGrain() {
+      const gctx = grainCanvas.getContext('2d');
+      const imgData = gctx.createImageData(160, 160);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.random() * 255;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      gctx.putImageData(imgData, 0, 0);
+    })();
 
+    // =====================================================
+    // UTILITAS HELPER
+    // =====================================================
+    function showAlert(msg, type = 'error') {
+      alertBox.textContent = msg;
+      alertBox.className = 'alert-box show' + (type === 'info' ? ' info' : '');
+      clearTimeout(showAlert._t);
+      if (type === 'info') {
+        showAlert._t = setTimeout(() => alertBox.classList.remove('show'), 4000);
+      }
+    }
+
+    function clearAlert() {
+      alertBox.classList.remove('show');
+    }
+
+    function playShutterSound() {
+      if (!soundToggle.checked) return;
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(920, ac.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, ac.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.14, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3
+        ? clean.split('').map(c => c + c).join('')
+        : clean;
+      const num = parseInt(full, 16);
+      return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+    }
+
+    function getLuminance(hex) {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function getActiveFilterObj() {
+      return FILTERS.find(f => f.id === state.filterId) || FILTERS[0];
+    }
+
+    function buildCombinedCssFilter() {
+      const f = getActiveFilterObj();
+      const parts = [];
+      if (f.css && f.css !== 'none') parts.push(f.css);
+      if (state.adjBright !== 100) parts.push(`brightness(${(state.adjBright / 100).toFixed(2)})`);
+      if (state.adjContrast !== 100) parts.push(`contrast(${(state.adjContrast / 100).toFixed(2)})`);
+      if (state.adjSat !== 100) parts.push(`saturate(${(state.adjSat / 100).toFixed(2)})`);
+      return parts.length ? parts.join(' ') : 'none';
+    }
+
+    function applyLiveFilterPreview() {
+      const f = getActiveFilterObj();
+      video.style.filter = buildCombinedCssFilter();
+      if (f.tint) {
+        liveTint.style.background = f.tint;
+        liveTint.style.mixBlendMode = f.blend || 'soft-light';
+        liveTint.style.opacity = '1';
+      } else {
+        liveTint.style.opacity = '0';
+      }
+      if (f.vig > 0) {
+        liveVignette.style.background = `radial-gradient(circle, rgba(0,0,0,0) 52%, rgba(0,0,0,${f.vig}) 100%)`;
+        liveVignette.style.opacity = '1';
+      } else {
+        liveVignette.style.opacity = '0';
+      }
+      document.getElementById('activeFilterName').textContent = f.name;
+      updateThumbs();
+    }
+
+    // Rounded rect path helper (cross-browser safe)
+    function roundedRectPath(targetCtx, x, y, w, h, r) {
+      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+      targetCtx.beginPath();
+      targetCtx.moveTo(x + radius, y);
+      targetCtx.arcTo(x + w, y, x + w, y + h, radius);
+      targetCtx.arcTo(x + w, y + h, x, y + h, radius);
+      targetCtx.arcTo(x, y + h, x, y, radius);
+      targetCtx.arcTo(x, y, x + w, y, radius);
+      targetCtx.closePath();
+    }
+
+    // KUNCI ANTI-STRETCH: Draw image dengan algoritma CSS object-fit: cover
+    function drawImageCover(targetCtx, img, dx, dy, dw, dh) {
+      const srcW = img.naturalWidth || img.videoWidth || img.width;
+      const srcH = img.naturalHeight || img.videoHeight || img.height;
+      if (!srcW || !srcH) return;
+      const srcRatio = srcW / srcH;
+      const dstRatio = dw / dh;
+      let sx = 0, sy = 0, sw = srcW, sh = srcH;
+      if (srcRatio > dstRatio) {
+        sw = srcH * dstRatio;
+        sx = (srcW - sw) / 2;
+      } else {
+        sh = srcW / dstRatio;
+        sy = (srcH - sh) / 2;
+      }
+      targetCtx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+
+    // Fallback manual pixel filter untuk browser yang tidak mendukung ctx.filter
+    function applyFallbackPixelFilter(targetCtx, w, h, cssStr) {
+      const imgData = targetCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      let bright = 1, contrast = 1, sat = 1, gray = 0, sepia = 0;
+      const mB = cssStr.match(/brightness\(([\d.]+)\)/);
+      const mC = cssStr.match(/contrast\(([\d.]+)\)/);
+      const mS = cssStr.match(/saturate\(([\d.]+)\)/);
+      const mG = cssStr.match(/grayscale\(([\d.]+)%?\)/);
+      const mSp = cssStr.match(/sepia\(([\d.]+)\)/);
+      if (mB) bright = parseFloat(mB[1]);
+      if (mC) contrast = parseFloat(mC[1]);
+      if (mS) sat = parseFloat(mS[1]);
+      if (mG) gray = parseFloat(mG[1]) > 1 ? parseFloat(mG[1]) / 100 : parseFloat(mG[1]);
+      if (mSp) sepia = parseFloat(mSp[1]);
+
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        // brightness
+        r *= bright; g *= bright; b *= bright;
+        // contrast
+        r = (r - 128) * contrast + 128;
+        g = (g - 128) * contrast + 128;
+        b = (b - 128) * contrast + 128;
+        // saturate
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = lum + (r - lum) * sat;
+        g = lum + (g - lum) * sat;
+        b = lum + (b - lum) * sat;
+        // grayscale
+        if (gray > 0) {
+          const gl = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = r * (1 - gray) + gl * gray;
+          g = g * (1 - gray) + gl * gray;
+          b = b * (1 - gray) + gl * gray;
+        }
+        // sepia
+        if (sepia > 0) {
+          const sr = 0.393 * r + 0.769 * g + 0.189 * b;
+          const sg = 0.349 * r + 0.686 * g + 0.168 * b;
+          const sb = 0.272 * r + 0.534 * g + 0.131 * b;
+          r = r * (1 - sepia) + sr * sepia;
+          g = g * (1 - sepia) + sg * sepia;
+          b = b * (1 - sepia) + sb * sepia;
+        }
+        d[i] = Math.max(0, Math.min(255, r));
+        d[i + 1] = Math.max(0, Math.min(255, g));
+        d[i + 2] = Math.max(0, Math.min(255, b));
+      }
+      targetCtx.putImageData(imgData, 0, 0);
+    }
+
+    function loadImageCached(src) {
+      if (!src) return Promise.resolve(null);
+      if (imageCache.has(src)) {
+        return Promise.resolve(imageCache.get(src));
+      }
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          imageCache.set(src, img);
+          resolve(img);
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function getFormattedDate() {
+      const now = new Date();
+      if (state.dateFormat === 'dot') {
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}.${m}.${d}`;
+      }
+      if (state.dateFormat === 'slash') {
+        const y = String(now.getFullYear()).slice(-2);
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${d}/${m}/${y}`;
+      }
+      return now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // =====================================================
+    // PERHITUNGAN DIMENSI KANVAS (HIGH-RES, PRESISI)
+    // =====================================================
+    function getSlotSpec() {
+      const layout = LAYOUTS[state.layout];
+      const isGrid = state.layout === 'grid2x2';
+      const isPolaroid = state.layout === 'polaroid1';
+      let slotW, slotH;
+
+      if (state.aspectRatio === '4:3') {
+        slotW = isPolaroid ? 860 : (isGrid ? 620 : 720);
+        slotH = Math.round(slotW * 3 / 4);
+      } else if (state.aspectRatio === '1:1') {
+        slotW = isPolaroid ? 820 : (isGrid ? 560 : 660);
+        slotH = slotW;
+      } else { // 3:4
+        slotW = isPolaroid ? 690 : (isGrid ? 500 : 570);
+        slotH = Math.round(slotW * 4 / 3);
+      }
+
+      const pad = state.framePad;
+      const gap = state.frameGap;
+      const headerH = state.headerText.trim() ? 92 : 0;
+      const footerH = state.footerHeight;
+
+      const totalW = pad * 2 + layout.cols * slotW + (layout.cols - 1) * gap;
+      const totalH = pad + headerH + layout.rows * slotH + (layout.rows - 1) * gap + footerH;
+
+      return { layout, slotW, slotH, pad, gap, headerH, footerH, totalW, totalH };
+    }
+
+    function updateCameraRatioUI() {
+      const cssRatio = state.aspectRatio === '4:3' ? '4 / 3' : (state.aspectRatio === '1:1' ? '1 / 1' : '3 / 4');
+      cameraWrap.style.aspectRatio = cssRatio;
+      const layout = LAYOUTS[state.layout];
+      ratioBadge.textContent = `${state.aspectRatio} • ${layout.name}`;
+      btnCapture.textContent = layout.slots === 1 ? 'Mulai Foto (1x)' : `Mulai Otomatis (${layout.slots}x)`;
+    }
+
+    // =====================================================
+    // RENDER BACKGROUND, POLA, FOTO, STIKER & TEKS
+    // =====================================================
+    function drawPattern(targetCtx, w, h) {
+      if (state.pattern === 'none') return;
+      targetCtx.save();
+      const color = hexToRgba(state.patternColor, state.patternAlpha / 100);
+      targetCtx.fillStyle = color;
+      targetCtx.strokeStyle = color;
+
+      if (state.pattern === 'dots') {
+        const step = 46;
+        for (let y = 20; y < h; y += step) {
+          for (let x = ((Math.floor(y / step) % 2) * step / 2) + 12; x < w; x += step) {
+            targetCtx.beginPath();
+            targetCtx.arc(x, y, 5, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        }
+      } else if (state.pattern === 'grid') {
+        const step = 44;
+        targetCtx.lineWidth = 2;
+        for (let x = 0; x <= w; x += step) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(x, 0); targetCtx.lineTo(x, h); targetCtx.stroke();
+        }
+        for (let y = 0; y <= h; y += step) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, y); targetCtx.lineTo(w, y); targetCtx.stroke();
+        }
+      } else if (state.pattern === 'gingham') {
+        const size = 48;
+        targetCtx.fillStyle = hexToRgba(state.patternColor, (state.patternAlpha / 100) * 0.65);
+        for (let x = 0; x < w; x += size * 2) {
+          targetCtx.fillRect(x, 0, size, h);
+        }
+        for (let y = 0; y < h; y += size * 2) {
+          targetCtx.fillRect(0, y, w, size);
+        }
+      } else if (state.pattern === 'stripes') {
+        targetCtx.lineWidth = 10;
+        const step = 38;
+        for (let i = -h; i < w + h; i += step) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(i, 0);
+          targetCtx.lineTo(i + h, h);
+          targetCtx.stroke();
+        }
+      } else if (state.pattern === 'stars' || state.pattern === 'hearts') {
+        const glyph = state.pattern === 'stars' ? '✦' : '♥';
+        targetCtx.font = '24px sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        const step = 76;
+        for (let y = 26; y < h; y += step) {
+          for (let x = ((Math.floor(y / step) % 2) * step / 2) + 26; x < w; x += step) {
+            targetCtx.fillText(glyph, x, y);
+          }
+        }
+      }
+      targetCtx.restore();
+    }
+
+    function drawFilteredPhotoSlot(targetCtx, img, x, y, w, h, radius) {
+      const f = getActiveFilterObj();
+      const combinedCss = buildCombinedCssFilter();
+      const grainStrength = Math.max(f.grain || 0, state.adjGrain / 100);
+
+      // Render ke offscreen slot seukuran persis agar filter & tint presisi dan cepat
+      const slotCanvas = document.createElement('canvas');
+      slotCanvas.width = w;
+      slotCanvas.height = h;
+      const sctx = slotCanvas.getContext('2d');
+
+      if (supportsCtxFilter && combinedCss !== 'none') {
+        sctx.filter = combinedCss;
+      }
+      drawImageCover(sctx, img, 0, 0, w, h);
+      sctx.filter = 'none';
+
+      if (!supportsCtxFilter && combinedCss !== 'none') {
+        applyFallbackPixelFilter(sctx, w, h, combinedCss);
+      }
+
+      // Color tint grading
+      if (f.tint) {
+        sctx.save();
+        sctx.globalCompositeOperation = f.blend || 'soft-light';
+        sctx.fillStyle = f.tint;
+        sctx.fillRect(0, 0, w, h);
+        sctx.restore();
+      }
+
+      // Vignette
+      if (f.vig > 0) {
+        const grad = sctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.72);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, `rgba(0,0,0,${f.vig})`);
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, w, h);
+      }
+
+      // Film grain
+      if (grainStrength > 0) {
+        sctx.save();
+        sctx.globalAlpha = grainStrength;
+        sctx.globalCompositeOperation = 'overlay';
+        const pat = sctx.createPattern(grainCanvas, 'repeat');
+        if (pat) {
+          sctx.fillStyle = pat;
+          sctx.fillRect(0, 0, w, h);
+        }
+        sctx.restore();
+      }
+
+      // Tempel ke strip dengan rounded corners clip
+      targetCtx.save();
+      roundedRectPath(targetCtx, x, y, w, h, radius);
+      targetCtx.clip();
+      targetCtx.drawImage(slotCanvas, x, y);
+      targetCtx.restore();
+    }
+
+    function drawStickerGlyph(targetCtx, x, y, w, h, slotIdx) {
+      const symbol = state.customEmoji.trim() || STICKER_MAP[state.sticker];
+      if (!symbol) return;
+      if (state.stickerPos === 'frameCorners') return;
+
+      targetCtx.save();
+      const sz = Math.round(Math.min(w, h) * 0.11);
+      targetCtx.font = `${sz}px sans-serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      const isDarkBg = state.bgMode === 'solid' && getLuminance(state.frameColor) < 0.35;
+      targetCtx.fillStyle = isDarkBg ? '#F3B0C3' : state.patternColor;
+
+      if (state.stickerPos === 'corners') {
+        targetCtx.fillText(symbol, x + sz * 0.75, y + sz * 0.75);
+        targetCtx.fillText(symbol, x + w - sz * 0.75, y + h - sz * 0.75);
+      } else if (state.stickerPos === 'alternating') {
+        if (slotIdx % 2 === 0) {
+          targetCtx.fillText(symbol, x + w - sz * 0.75, y + sz * 0.75);
+        } else {
+          targetCtx.fillText(symbol, x + sz * 0.75, y + h - sz * 0.75);
+        }
+      }
+      targetCtx.restore();
+    }
+
+    function drawMiniBarcode(targetCtx, cx, y, color) {
+      targetCtx.save();
+      targetCtx.fillStyle = color;
+      targetCtx.globalAlpha = 0.72;
+      const pattern = [2,1,3,1,1,2,3,2,1,2,1,3,1,1,2,2,1,3,2,1];
+      let total = pattern.reduce((a, b) => a + b * 2.4, 0) + pattern.length * 2;
+      let x = cx - total / 2;
+      pattern.forEach((p, idx) => {
+        const bw = p * 2.4;
+        if (idx % 2 === 0) {
+          targetCtx.fillRect(x, y, bw, 22);
+        }
+        x += bw + 2;
+      });
+      targetCtx.restore();
+    }
+
+    async function renderStrip() {
+      const spec = getSlotSpec();
+      const { layout, slotW, slotH, pad, gap, headerH, footerH, totalW, totalH } = spec;
+
+      if (stripCanvas.width !== totalW || stripCanvas.height !== totalH) {
+        stripCanvas.width = totalW;
+        stripCanvas.height = totalH;
+      }
+
+      canvasDimText.textContent = `Ukuran hasil: ${totalW} × ${totalH} px`;
+      overlaySizeHint.innerHTML = `Buat desain PNG transparan di Canva/Photoshop ukuran <strong>${totalW} × ${totalH} px</strong> agar pas sempurna di atas foto.`;
+
+      // 1. Background
+      ctx.save();
+      if (state.bgMode === 'solid') {
+        ctx.fillStyle = state.frameColor;
+        ctx.fillRect(0, 0, totalW, totalH);
+      } else if (state.bgMode === 'gradient') {
+        let g;
+        if (state.gradDir === 'horizontal') {
+          g = ctx.createLinearGradient(0, 0, totalW, 0);
+        } else if (state.gradDir === 'diagonal') {
+          g = ctx.createLinearGradient(0, 0, totalW, totalH);
+        } else {
+          g = ctx.createLinearGradient(0, 0, 0, totalH);
+        }
+        g.addColorStop(0, state.gradColor1);
+        g.addColorStop(1, state.gradColor2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, totalW, totalH);
+      } else if (state.bgMode === 'image') {
+        ctx.fillStyle = state.frameColor;
+        ctx.fillRect(0, 0, totalW, totalH);
+        if (customBgImg) {
+          drawImageCover(ctx, customBgImg, 0, 0, totalW, totalH);
+          if (state.bgDim > 0) {
+            ctx.fillStyle = `rgba(0,0,0,${state.bgDim / 100})`;
+            ctx.fillRect(0, 0, totalW, totalH);
+          }
+        }
+      }
+      ctx.restore();
+
+      // 2. Pola / Tekstur
+      drawPattern(ctx, totalW, totalH);
+
+      // 3. Judul Atas (Header)
+      if (state.headerText.trim()) {
+        ctx.save();
+        ctx.fillStyle = state.textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.max(26, Math.round(state.fontSize * 0.72))}px "${state.fontFamily}", sans-serif`;
+        ctx.fillText(state.headerText.trim(), totalW / 2, pad + headerH * 0.44);
+        ctx.restore();
+      }
+
+      // 4. Gambar Slot Foto (Anti-Stretch)
+      for (let i = 0; i < layout.slots; i++) {
+        const col = i % layout.cols;
+        const row = Math.floor(i / layout.cols);
+        const x = pad + col * (slotW + gap);
+        const y = pad + headerH + row * (slotH + gap);
+
+        if (state.photoBorderOn) {
+          ctx.save();
+          const bw = state.photoBorderWidth;
+          roundedRectPath(ctx, x - bw, y - bw, slotW + bw * 2, slotH + bw * 2, state.photoRadius + bw * 0.6);
+          ctx.fillStyle = state.photoBorderColor;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (rawPhotos[i]) {
+          const img = await loadImageCached(rawPhotos[i]);
+          if (img) {
+            drawFilteredPhotoSlot(ctx, img, x, y, slotW, slotH, state.photoRadius);
+            drawStickerGlyph(ctx, x, y, slotW, slotH, i);
+          }
+        } else {
+          ctx.save();
+          roundedRectPath(ctx, x, y, slotW, slotH, state.photoRadius);
+          ctx.fillStyle = (state.bgMode === 'solid' && getLuminance(state.frameColor) < 0.35)
+            ? 'rgba(255,255,255,0.12)'
+            : 'rgba(124,112,107,0.12)';
+          ctx.fill();
+          ctx.fillStyle = state.textColor;
+          ctx.globalAlpha = 0.35;
+          ctx.font = '600 44px "DM Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(i + 1), x + slotW / 2, y + slotH / 2);
+          ctx.restore();
+        }
+      }
+
+      // 5. Stiker di sudut frame luar jika dipilih
+      const symbol = state.customEmoji.trim() || STICKER_MAP[state.sticker];
+      if (symbol && state.stickerPos === 'frameCorners') {
+        ctx.save();
+        ctx.font = '56px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = state.patternColor;
+        ctx.fillText(symbol, pad + 18, pad + 26);
+        ctx.fillText(symbol, totalW - pad - 18, pad + 26);
+        ctx.fillText(symbol, pad + 18, totalH - pad - 20);
+        ctx.fillText(symbol, totalW - pad - 18, totalH - pad - 20);
+        ctx.restore();
+      }
+
+      // 6. Custom PNG Overlay Frame (Transparan) di atas foto
+      if (customOverlayImg) {
+        ctx.drawImage(customOverlayImg, 0, 0, totalW, totalH);
+      }
+
+      // 7. Area Teks Footer
+      const footerTop = totalH - footerH;
+      const centerX = totalW / 2;
+      ctx.save();
+      ctx.fillStyle = state.textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      let curY = footerTop + (state.showBarcode ? footerH * 0.28 : footerH * 0.38);
+
+      const mainText = state.captionText.trim();
+      if (mainText) {
+        ctx.font = `700 ${state.fontSize}px "${state.fontFamily}", Georgia, serif`;
+        ctx.fillText(mainText, centerX, curY, totalW - pad * 1.4);
+        curY += state.fontSize * 0.92;
+      }
+
+      if (state.subCaptionText.trim()) {
+        ctx.globalAlpha = 0.8;
+        ctx.font = `500 ${Math.max(18, Math.round(state.fontSize * 0.52))}px "DM Sans", sans-serif`;
+        ctx.fillText(state.subCaptionText.trim(), centerX, curY, totalW - pad * 1.4);
+        curY += Math.max(24, state.fontSize * 0.62);
+      }
+
+      if (state.showDate) {
+        ctx.globalAlpha = 0.68;
+        ctx.font = '500 22px "DM Sans", sans-serif';
+        ctx.fillText(getFormattedDate(), centerX, curY);
+        curY += 28;
+      }
+
+      if (state.showBarcode) {
+        drawMiniBarcode(ctx, centerX, Math.min(totalH - 42, curY - 4), state.textColor);
+      }
+      ctx.restore();
+
+      updateExportButtons();
+    }
+
+    function updateExportButtons() {
+      const needed = LAYOUTS[state.layout].slots;
+      const filled = rawPhotos.slice(0, needed).filter(Boolean).length;
+      shotCountText.textContent = `${filled} / ${needed} foto`;
+      const hasAny = filled > 0;
+      btnDownloadPng.disabled = !hasAny;
+      btnDownloadJpg.disabled = !hasAny;
+      btnShare.disabled = !(hasAny && navigator.share);
+    }
+
+    function updateThumbs() {
+      const needed = LAYOUTS[state.layout].slots;
+      const cssFilter = buildCombinedCssFilter();
+      thumbsEl.style.gridTemplateColumns = `repeat(${needed}, 1fr)`;
+      thumbsEl.innerHTML = '';
+
+      for (let i = 0; i < needed; i++) {
+        const div = document.createElement('div');
+        div.className = 'thumb' + (rawPhotos[i] ? ' filled' : '');
+        div.style.aspectRatio = state.aspectRatio.replace(':', ' / ');
+        div.title = rawPhotos[i] ? `Klik untuk ganti/retake foto #${i + 1}` : `Klik untuk upload foto #${i + 1}`;
+
+        if (rawPhotos[i]) {
+          const img = document.createElement('img');
+          img.src = rawPhotos[i];
+          img.style.filter = cssFilter;
+          div.appendChild(img);
+
+          const badge = document.createElement('span');
+          badge.className = 'thumb-badge';
+          badge.textContent = 'Ganti';
+          div.appendChild(badge);
+        } else {
+          div.innerHTML = `<span>${i + 1}</span>`;
+        }
+
+        div.addEventListener('click', () => {
+          if (stream && !isBusy) {
+            retakeSingleSlot(i);
+          } else {
+            retakeSlotIndex = i;
+            document.getElementById('singleSlotUpload').click();
+          }
+        });
+        thumbsEl.appendChild(div);
+      }
+      updateExportButtons();
+    }
+
+    // =====================================================
+    // KAMERA WEBRTC & PENGAMBILAN FOTO
+    // =====================================================
     async function startCamera() {
+      clearAlert();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert('Browser ini tidak mendukung akses kamera WebRTC atau halaman tidak dibuka lewat HTTPS.');
+        return;
+      }
       try {
         if (stream) {
           stream.getTracks().forEach(t => t.stop());
@@ -485,24 +2004,25 @@
           audio: false
         });
         video.srcObject = stream;
-        video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'none';
+        camPlaceholder.style.display = 'none';
+        applyMirrorTransform();
         statusPill.textContent = 'Kamera Aktif';
         btnCapture.disabled = false;
         btnSingle.disabled = false;
         btnStartCam.textContent = 'Restart Kamera';
+        applyLiveFilterPreview();
       } catch (err) {
-        statusPill.textContent = 'Izin Kamera Ditolak';
-        alert('Tidak dapat mengakses kamera. Pastikan Anda membuka link HTTPS dan memberikan izin kamera di browser.');
+        statusPill.textContent = 'Kamera Gagal';
+        showAlert('Tidak dapat mengakses kamera. Pastikan Anda membuka halaman melalui HTTPS (mis. GitHub Pages) dan mengizinkan akses kamera.');
       }
     }
 
-    btnStartCam.addEventListener('click', startCamera);
-    btnSwitchCam.addEventListener('click', () => {
-      facingMode = facingMode === 'user' ? 'environment' : 'user';
-      if (stream) startCamera();
-    });
+    function applyMirrorTransform() {
+      const doMirror = facingMode === 'user' && mirrorToggle.checked;
+      video.style.transform = doMirror ? 'scaleX(-1)' : 'none';
+    }
 
-    function runCountdown(seconds = 3) {
+    function runCountdown(seconds) {
       return new Promise(resolve => {
         let count = seconds;
         countdownOverlay.style.display = 'flex';
@@ -520,25 +2040,25 @@
       });
     }
 
-    function takeSnapshot() {
+    function captureRawFrame() {
+      playShutterSound();
       flash.classList.add('active');
       setTimeout(() => flash.classList.remove('active'), 160);
 
+      const w = video.videoWidth || 1280;
+      const h = video.videoHeight || 720;
       const off = document.createElement('canvas');
-      const w = video.videoWidth || 640;
-      const h = video.videoHeight || 480;
       off.width = w;
       off.height = h;
       const octx = off.getContext('2d');
 
-      octx.filter = currentFilter;
-      if (facingMode === 'user') {
+      const doMirror = facingMode === 'user' && mirrorToggle.checked;
+      if (doMirror) {
         octx.translate(w, 0);
         octx.scale(-1, 1);
       }
       octx.drawImage(video, 0, 0, w, h);
-
-      return off.toDataURL('image/png');
+      return off.toDataURL('image/jpeg', 0.94);
     }
 
     async function captureSequence() {
@@ -546,220 +2066,555 @@
       isBusy = true;
       btnCapture.disabled = true;
       btnSingle.disabled = true;
-      photos = [];
+      const totalSlots = LAYOUTS[state.layout].slots;
+      const secs = parseInt(timerSelect.value, 10) || 3;
+
+      rawPhotos = [null, null, null, null];
       updateThumbs();
 
-      for (let i = 0; i < 4; i++) {
-        statusPill.textContent = `Bersiap Foto ${i + 1} / 4`;
-        await runCountdown(3);
-        const dataUrl = takeSnapshot();
-        photos.push(dataUrl);
+      for (let i = 0; i < totalSlots; i++) {
+        statusPill.textContent = `Bersiap Foto ${i + 1} / ${totalSlots}`;
+        await runCountdown(secs);
+        rawPhotos[i] = captureRawFrame();
         updateThumbs();
         await renderStrip();
       }
 
       statusPill.textContent = 'Selesai! Siap Diunduh';
-      btnDownload.disabled = false;
-      btnShare.disabled = !navigator.share;
       btnCapture.disabled = false;
       btnSingle.disabled = false;
       isBusy = false;
     }
 
-    async function captureSingle() {
-      if (isBusy || !stream || photos.length >= 4) return;
+    async function captureNextEmpty() {
+      if (isBusy || !stream) return;
+      const totalSlots = LAYOUTS[state.layout].slots;
+      let idx = rawPhotos.slice(0, totalSlots).findIndex(p => !p);
+      if (idx === -1) idx = totalSlots - 1;
+      await retakeSingleSlot(idx);
+    }
+
+    async function retakeSingleSlot(idx) {
+      if (isBusy || !stream) return;
       isBusy = true;
       btnCapture.disabled = true;
       btnSingle.disabled = true;
-      statusPill.textContent = `Foto ${photos.length + 1} / 4`;
-      await runCountdown(3);
-      photos.push(takeSnapshot());
+      const totalSlots = LAYOUTS[state.layout].slots;
+      const secs = parseInt(timerSelect.value, 10) || 3;
+
+      statusPill.textContent = `Foto ${idx + 1} / ${totalSlots}`;
+      await runCountdown(secs);
+      rawPhotos[idx] = captureRawFrame();
       updateThumbs();
       await renderStrip();
 
-      if (photos.length === 4) {
-        statusPill.textContent = '4 Foto Lengkap!';
-        btnDownload.disabled = false;
-        btnShare.disabled = !navigator.share;
-      } else {
-        statusPill.textContent = `${photos.length} / 4 Terambil`;
-      }
+      const filled = rawPhotos.slice(0, totalSlots).filter(Boolean).length;
+      statusPill.textContent = filled === totalSlots ? 'Semua Foto Lengkap!' : `${filled} / ${totalSlots} Terambil`;
       btnCapture.disabled = false;
-      btnSingle.disabled = photos.length >= 4;
+      btnSingle.disabled = false;
       isBusy = false;
     }
 
-    btnCapture.addEventListener('click', captureSequence);
-    btnSingle.addEventListener('click', captureSingle);
+    // =====================================================
+    // INISIALISASI UI DINAMIS & EVENT LISTENERS
+    // =====================================================
+    function initFilterGrid() {
+      const grid = document.getElementById('filterGrid');
+      document.getElementById('filterCount').textContent = FILTERS.length;
+      grid.innerHTML = '';
+      FILTERS.forEach(f => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-chip' + (f.id === state.filterId ? ' active' : '');
+        btn.dataset.filterId = f.id;
+        btn.innerHTML = `<div class="filter-swatch" style="background:${f.swatch};"></div><span>${f.name}</span>`;
+        btn.addEventListener('click', () => {
+          state.filterId = f.id;
+          grid.querySelectorAll('.filter-chip').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          applyLiveFilterPreview();
+          renderStrip();
+        });
+        grid.appendChild(btn);
+      });
+    }
 
+    function initPresetColors() {
+      const group = document.getElementById('presetColorGroup');
+      group.innerHTML = '';
+      PRESET_COLORS.forEach(p => {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.className = 'swatch' + (p.color === state.frameColor ? ' active' : '');
+        sw.style.background = p.color;
+        sw.title = p.label;
+        sw.addEventListener('click', () => {
+          group.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+          sw.classList.add('active');
+          state.bgMode = 'solid';
+          state.frameColor = p.color;
+          state.textColor = p.text;
+          state.patternColor = p.pat;
+          syncControlsFromState();
+          renderStrip();
+        });
+        group.appendChild(sw);
+      });
+    }
+
+    function syncControlsFromState() {
+      // Layout & Ratio
+      document.querySelectorAll('#layoutGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.layout === state.layout));
+      document.querySelectorAll('#ratioGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.ratio === state.aspectRatio));
+      // Filter
+      document.querySelectorAll('#filterGrid .filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filterId === state.filterId));
+      document.getElementById('adjBright').value = state.adjBright;
+      document.getElementById('valBright').textContent = state.adjBright + '%';
+      document.getElementById('adjContrast').value = state.adjContrast;
+      document.getElementById('valContrast').textContent = state.adjContrast + '%';
+      document.getElementById('adjSat').value = state.adjSat;
+      document.getElementById('valSat').textContent = state.adjSat + '%';
+      document.getElementById('adjGrain').value = state.adjGrain;
+      document.getElementById('valGrain').textContent = state.adjGrain + '%';
+      // BG Mode
+      document.querySelectorAll('#bgModeGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.bgmode === state.bgMode));
+      document.getElementById('bgSolidBox').style.display = state.bgMode === 'solid' ? 'block' : 'none';
+      document.getElementById('bgGradBox').style.display = state.bgMode === 'gradient' ? 'block' : 'none';
+      document.getElementById('bgImgBox').style.display = state.bgMode === 'image' ? 'block' : 'none';
+      document.getElementById('frameColorPicker').value = state.frameColor;
+      document.getElementById('frameColorHex').textContent = state.frameColor.toUpperCase();
+      document.getElementById('gradColor1').value = state.gradColor1;
+      document.getElementById('gradHex1').textContent = state.gradColor1.toUpperCase();
+      document.getElementById('gradColor2').value = state.gradColor2;
+      document.getElementById('gradHex2').textContent = state.gradColor2.toUpperCase();
+      document.getElementById('gradDir').value = state.gradDir;
+      document.getElementById('bgDim').value = state.bgDim;
+      document.getElementById('valBgDim').textContent = state.bgDim + '%';
+      // Pattern
+      document.querySelectorAll('#patternGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.pattern === state.pattern));
+      document.getElementById('patternColor').value = state.patternColor;
+      document.getElementById('patternHex').textContent = state.patternColor.toUpperCase();
+      document.getElementById('patternAlpha').value = state.patternAlpha;
+      document.getElementById('valPatAlpha').textContent = state.patternAlpha + '%';
+      // Geometry
+      document.getElementById('framePad').value = state.framePad;
+      document.getElementById('valPad').textContent = state.framePad + 'px';
+      document.getElementById('frameGap').value = state.frameGap;
+      document.getElementById('valGap').textContent = state.frameGap + 'px';
+      document.getElementById('photoRadius').value = state.photoRadius;
+      document.getElementById('valRadius').textContent = state.photoRadius + 'px';
+      document.getElementById('footerHeight').value = state.footerHeight;
+      document.getElementById('valFooter').textContent = state.footerHeight + 'px';
+      document.getElementById('photoBorderOn').checked = state.photoBorderOn;
+      document.getElementById('photoBorderColor').value = state.photoBorderColor;
+      document.getElementById('photoBorderWidth').value = state.photoBorderWidth;
+      // Text & Stickers
+      document.getElementById('headerInput').value = state.headerText;
+      document.getElementById('captionInput').value = state.captionText;
+      document.getElementById('subCaptionInput').value = state.subCaptionText;
+      document.getElementById('fontSelect').value = state.fontFamily;
+      document.getElementById('fontSizeSlider').value = state.fontSize;
+      document.getElementById('valFontSize').textContent = state.fontSize + 'px';
+      document.getElementById('textColorPicker').value = state.textColor;
+      document.getElementById('textColorHex').textContent = state.textColor.toUpperCase();
+      document.getElementById('showDate').checked = state.showDate;
+      document.getElementById('dateFormat').value = state.dateFormat;
+      document.getElementById('showBarcode').checked = state.showBarcode;
+      document.querySelectorAll('#stickerGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.sticker === state.sticker));
+      document.getElementById('customEmojiInput').value = state.customEmoji;
+      document.getElementById('stickerPos').value = state.stickerPos;
+
+      updateCameraRatioUI();
+      applyLiveFilterPreview();
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Camera buttons
+    btnStartCam.addEventListener('click', startCamera);
+    btnSwitchCam.addEventListener('click', () => {
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      if (stream) startCamera();
+    });
+    mirrorToggle.addEventListener('change', applyMirrorTransform);
+    btnCapture.addEventListener('click', captureSequence);
+    btnSingle.addEventListener('click', captureNextEmpty);
     btnReset.addEventListener('click', () => {
-      photos = [];
+      rawPhotos = [null, null, null, null];
       updateThumbs();
       renderStrip();
-      btnDownload.disabled = true;
-      btnShare.disabled = true;
-      if (stream) {
-        btnSingle.disabled = false;
-        statusPill.textContent = 'Kamera Aktif';
-      }
+      statusPill.textContent = stream ? 'Kamera Aktif' : 'Siap Memulai';
     });
 
-    function updateThumbs() {
-      thumbsEl.innerHTML = '';
-      for (let i = 0; i < 4; i++) {
-        const div = document.createElement('div');
-        div.className = 'thumb';
-        if (photos[i]) {
-          const img = document.createElement('img');
-          img.src = photos[i];
-          div.appendChild(img);
-        } else {
-          div.textContent = i + 1;
-        }
-        thumbsEl.appendChild(div);
-      }
-    }
-
-    function loadImage(src) {
-      return new Promise(res => {
-        const img = new Image();
-        img.onload = () => res(img);
-        img.src = src;
-      });
-    }
-
-    function drawStickerOverlay(x, y, w, h) {
-      if (currentSticker === 'none') return;
-      ctx.save();
-      ctx.font = '24px sans-serif';
-      const symbol = currentSticker === 'hearts' ? '♥' : currentSticker === 'stars' ? '✦' : '✿';
-      ctx.fillStyle = frameColor === '#221E1D' ? '#F3B0C3' : '#E8A0BF';
-      ctx.fillText(symbol, x + 12, y + 28);
-      ctx.fillText(symbol, x + w - 30, y + h - 14);
-      ctx.restore();
-    }
-
-    async function renderStrip() {
-      const pad = 28;
-      const gap = 18;
-      const footerH = 100;
-
-      if (currentLayout === 'strip') {
-        const imgW = 364;
-        const imgH = 273;
-        stripCanvas.width = imgW + pad * 2;
-        stripCanvas.height = pad + (imgH * 4) + (gap * 3) + footerH;
-
-        ctx.fillStyle = frameColor;
-        ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
-
-        for (let i = 0; i < 4; i++) {
-          const x = pad;
-          const y = pad + i * (imgH + gap);
-          if (photos[i]) {
-            const img = await loadImage(photos[i]);
-            ctx.drawImage(img, x, y, imgW, imgH);
-            drawStickerOverlay(x, y, imgW, imgH);
-          } else {
-            ctx.fillStyle = frameColor === '#221E1D' ? '#332D2C' : '#EFEAE3';
-            ctx.fillRect(x, y, imgW, imgH);
-          }
-        }
-      } else {
-        const imgW = 360;
-        const imgH = 270;
-        stripCanvas.width = pad * 2 + imgW * 2 + gap;
-        stripCanvas.height = pad + imgH * 2 + gap + footerH;
-
-        ctx.fillStyle = frameColor;
-        ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
-
-        for (let i = 0; i < 4; i++) {
-          const col = i % 2;
-          const row = Math.floor(i / 2);
-          const x = pad + col * (imgW + gap);
-          const y = pad + row * (imgH + gap);
-          if (photos[i]) {
-            const img = await loadImage(photos[i]);
-            ctx.drawImage(img, x, y, imgW, imgH);
-            drawStickerOverlay(x, y, imgW, imgH);
-          } else {
-            ctx.fillStyle = frameColor === '#221E1D' ? '#332D2C' : '#EFEAE3';
-            ctx.fillRect(x, y, imgW, imgH);
-          }
-        }
-      }
-
-      // Footer text
-      ctx.fillStyle = frameTextColor;
-      ctx.textAlign = 'center';
-      ctx.font = '600 22px "Playfair Display", Georgia, serif';
-      ctx.fillText(captionInput.value || 'D.A Booth • DudungArtz', stripCanvas.width / 2, stripCanvas.height - 54);
-      ctx.font = '400 13px "DM Sans", sans-serif';
-      ctx.globalAlpha = 0.7;
-      const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-      ctx.fillText(dateStr, stripCanvas.width / 2, stripCanvas.height - 28);
-      ctx.globalAlpha = 1;
-    }
-
-    // Event pilihan filter, layout, warna, stiker
-    document.querySelectorAll('#filterGroup .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#filterGroup .chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        video.style.filter = currentFilter;
-      });
-    });
-
+    // Layout & Ratio
     document.querySelectorAll('#layoutGroup .chip').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#layoutGroup .chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentLayout = btn.dataset.layout;
+        state.layout = btn.dataset.layout;
+        syncControlsFromState();
         renderStrip();
       });
     });
 
-    document.querySelectorAll('#colorGroup .swatch').forEach(btn => {
+    document.querySelectorAll('#ratioGroup .chip').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#colorGroup .swatch').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        frameColor = btn.dataset.color;
-        frameTextColor = btn.dataset.text;
+        state.aspectRatio = btn.dataset.ratio;
+        syncControlsFromState();
         renderStrip();
       });
     });
 
+    // Filter Adjustments
+    function bindSlider(id, key, labelId, suffix, extraCb) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        state[key] = parseInt(el.value, 10);
+        if (labelId) document.getElementById(labelId).textContent = el.value + suffix;
+        if (extraCb) extraCb();
+        renderStrip();
+      });
+    }
+
+    bindSlider('adjBright', 'adjBright', 'valBright', '%', applyLiveFilterPreview);
+    bindSlider('adjContrast', 'adjContrast', 'valContrast', '%', applyLiveFilterPreview);
+    bindSlider('adjSat', 'adjSat', 'valSat', '%', applyLiveFilterPreview);
+    bindSlider('adjGrain', 'adjGrain', 'valGrain', '%', applyLiveFilterPreview);
+
+    document.getElementById('btnResetAdj').addEventListener('click', () => {
+      state.adjBright = 100;
+      state.adjContrast = 100;
+      state.adjSat = 100;
+      state.adjGrain = 0;
+      syncControlsFromState();
+      renderStrip();
+    });
+
+    // BG Mode & Custom Colors
+    document.querySelectorAll('#bgModeGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.bgMode = btn.dataset.bgmode;
+        syncControlsFromState();
+        renderStrip();
+      });
+    });
+
+    function bindColor(id, key, hexId) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        state[key] = el.value;
+        if (hexId) document.getElementById(hexId).textContent = el.value.toUpperCase();
+        renderStrip();
+      });
+    }
+
+    bindColor('frameColorPicker', 'frameColor', 'frameColorHex');
+    bindColor('gradColor1', 'gradColor1', 'gradHex1');
+    bindColor('gradColor2', 'gradColor2', 'gradHex2');
+    bindColor('patternColor', 'patternColor', 'patternHex');
+    bindColor('textColorPicker', 'textColor', 'textColorHex');
+    bindColor('photoBorderColor', 'photoBorderColor', null);
+
+    document.getElementById('gradDir').addEventListener('change', (e) => {
+      state.gradDir = e.target.value;
+      renderStrip();
+    });
+
+    document.getElementById('btnAutoTextColor').addEventListener('click', () => {
+      const lum = getLuminance(state.frameColor);
+      state.textColor = lum < 0.48 ? '#FFFFFF' : '#2C2523';
+      syncControlsFromState();
+      renderStrip();
+    });
+
+    // Patterns & Geometry
+    document.querySelectorAll('#patternGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pattern = btn.dataset.pattern;
+        syncControlsFromState();
+        renderStrip();
+      });
+    });
+
+    bindSlider('bgDim', 'bgDim', 'valBgDim', '%');
+    bindSlider('patternAlpha', 'patternAlpha', 'valPatAlpha', '%');
+    bindSlider('framePad', 'framePad', 'valPad', 'px');
+    bindSlider('frameGap', 'frameGap', 'valGap', 'px');
+    bindSlider('photoRadius', 'photoRadius', 'valRadius', 'px');
+    bindSlider('footerHeight', 'footerHeight', 'valFooter', 'px');
+    bindSlider('photoBorderWidth', 'photoBorderWidth', null, '');
+    bindSlider('fontSizeSlider', 'fontSize', 'valFontSize', 'px');
+
+    document.getElementById('photoBorderOn').addEventListener('change', (e) => {
+      state.photoBorderOn = e.target.checked;
+      renderStrip();
+    });
+
+    // Text & Stickers
+    document.getElementById('headerInput').addEventListener('input', (e) => {
+      state.headerText = e.target.value;
+      renderStrip();
+    });
+    document.getElementById('captionInput').addEventListener('input', (e) => {
+      state.captionText = e.target.value;
+      renderStrip();
+    });
+    document.getElementById('subCaptionInput').addEventListener('input', (e) => {
+      state.subCaptionText = e.target.value;
+      renderStrip();
+    });
+    document.getElementById('fontSelect').addEventListener('change', async (e) => {
+      state.fontFamily = e.target.value;
+      try { await document.fonts.load(`700 40px "${state.fontFamily}"`); } catch (err) {}
+      renderStrip();
+    });
+    document.getElementById('showDate').addEventListener('change', (e) => {
+      state.showDate = e.target.checked;
+      renderStrip();
+    });
+    document.getElementById('dateFormat').addEventListener('change', (e) => {
+      state.dateFormat = e.target.value;
+      renderStrip();
+    });
+    document.getElementById('showBarcode').addEventListener('change', (e) => {
+      state.showBarcode = e.target.checked;
+      renderStrip();
+    });
     document.querySelectorAll('#stickerGroup .chip').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#stickerGroup .chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentSticker = btn.dataset.sticker;
+        state.sticker = btn.dataset.sticker;
+        state.customEmoji = '';
+        syncControlsFromState();
         renderStrip();
       });
     });
-
-    captionInput.addEventListener('input', renderStrip);
-
-    btnDownload.addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.download = `da-booth-${Date.now()}.png`;
-      link.href = stripCanvas.toDataURL('image/png');
-      link.click();
+    document.getElementById('customEmojiInput').addEventListener('input', (e) => {
+      state.customEmoji = e.target.value;
+      renderStrip();
+    });
+    document.getElementById('stickerPos').addEventListener('change', (e) => {
+      state.stickerPos = e.target.value;
+      renderStrip();
     });
 
-    btnShare.addEventListener('click', async () => {
+    // Uploads (Photos, Background, Overlay PNG)
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('btnUploadPhotos').addEventListener('click', () => {
+      document.getElementById('photoUploadInput').click();
+    });
+
+    document.getElementById('photoUploadInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      if (!files.length) return;
+      for (let i = 0; i < files.length; i++) {
+        rawPhotos[i] = await readFileAsDataUrl(files[i]);
+      }
+      e.target.value = '';
+      updateThumbs();
+      await renderStrip();
+      showAlert(`${files.length} foto berhasil dimuat! Klik foto kecil di kanan jika ingin menukar salah satunya.`, 'info');
+    });
+
+    document.getElementById('singleSlotUpload').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || retakeSlotIndex === null) return;
+      rawPhotos[retakeSlotIndex] = await readFileAsDataUrl(file);
+      retakeSlotIndex = null;
+      e.target.value = '';
+      updateThumbs();
+      await renderStrip();
+    });
+
+    document.getElementById('btnUploadBg').addEventListener('click', () => {
+      document.getElementById('bgUploadInput').click();
+    });
+
+    document.getElementById('bgUploadInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const dataUrl = await readFileAsDataUrl(file);
+      customBgImg = await loadImageCached(dataUrl);
+      state.bgMode = 'image';
+      document.getElementById('bgImgName').textContent = file.name;
+      document.getElementById('btnClearBg').style.display = 'inline-flex';
+      syncControlsFromState();
+      renderStrip();
+      e.target.value = '';
+    });
+
+    document.getElementById('btnClearBg').addEventListener('click', () => {
+      customBgImg = null;
+      document.getElementById('bgImgName').textContent = 'Belum ada gambar';
+      document.getElementById('btnClearBg').style.display = 'none';
+      state.bgMode = 'solid';
+      syncControlsFromState();
+      renderStrip();
+    });
+
+    document.getElementById('btnUploadOverlay').addEventListener('click', () => {
+      document.getElementById('overlayUploadInput').click();
+    });
+
+    document.getElementById('overlayUploadInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const dataUrl = await readFileAsDataUrl(file);
+      customOverlayImg = await loadImageCached(dataUrl);
+      document.getElementById('overlayName').textContent = file.name;
+      document.getElementById('btnClearOverlay').style.display = 'inline-flex';
+      renderStrip();
+      e.target.value = '';
+    });
+
+    document.getElementById('btnClearOverlay').addEventListener('click', () => {
+      customOverlayImg = null;
+      document.getElementById('overlayName').textContent = 'Belum ada overlay';
+      document.getElementById('btnClearOverlay').style.display = 'none';
+      renderStrip();
+    });
+
+    // Save / Load Custom Frame Templates (localStorage + JSON)
+    const TPL_KEY = 'da_booth_custom_frames_v1';
+
+    function getSavedTemplates() {
+      try {
+        return JSON.parse(localStorage.getItem(TPL_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderSavedTemplates() {
+      const wrap = document.getElementById('savedTemplates');
+      const list = getSavedTemplates();
+      wrap.innerHTML = '';
+      if (!list.length) return;
+      list.forEach((item, idx) => {
+        const pill = document.createElement('div');
+        pill.className = 'template-pill';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'load-tpl';
+        loadBtn.textContent = item.name;
+        loadBtn.addEventListener('click', () => {
+          Object.assign(state, item.config);
+          syncControlsFromState();
+          renderStrip();
+          showAlert(`Template "${item.name}" berhasil diterapkan!`, 'info');
+        });
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del-tpl';
+        delBtn.textContent = '×';
+        delBtn.title = 'Hapus template';
+        delBtn.addEventListener('click', () => {
+          const next = getSavedTemplates().filter((_, i) => i !== idx);
+          localStorage.setItem(TPL_KEY, JSON.stringify(next));
+          renderSavedTemplates();
+        });
+        pill.appendChild(loadBtn);
+        pill.appendChild(delBtn);
+        wrap.appendChild(pill);
+      });
+    }
+
+    document.getElementById('btnSaveTpl').addEventListener('click', () => {
+      const input = document.getElementById('templateName');
+      const name = input.value.trim() || `Frame Custom ${getSavedTemplates().length + 1}`;
+      const list = getSavedTemplates();
+      const copy = { ...state };
+      if (copy.bgMode === 'image' && !customBgImg) copy.bgMode = 'solid';
+      list.push({ name, config: copy });
+      try {
+        localStorage.setItem(TPL_KEY, JSON.stringify(list));
+        input.value = '';
+        renderSavedTemplates();
+        showAlert(`Template "${name}" tersimpan di browser ini.`, 'info');
+      } catch (err) {
+        showAlert('Penyimpanan browser penuh. Hapus beberapa template lama.');
+      }
+    });
+
+    document.getElementById('btnExportTpl').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ app: 'D.A Booth', version: 2, config: state }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'da-booth-custom-frame.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('btnImportTpl').addEventListener('click', () => {
+      document.getElementById('importTplInput').click();
+    });
+
+    document.getElementById('importTplInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data && data.config) {
+          Object.assign(state, data.config);
+          if (state.bgMode === 'image' && !customBgImg) state.bgMode = 'solid';
+          syncControlsFromState();
+          renderStrip();
+          showAlert('Template JSON berhasil dimuat!', 'info');
+        } else {
+          showAlert('Format file JSON tidak valid.');
+        }
+      } catch (err) {
+        showAlert('Gagal membaca file JSON template.');
+      }
+      e.target.value = '';
+    });
+
+    // Download & Share
+    function downloadStrip(mime, ext, quality) {
+      const a = document.createElement('a');
+      a.download = `da-booth-${Date.now()}.${ext}`;
+      a.href = quality ? stripCanvas.toDataURL(mime, quality) : stripCanvas.toDataURL(mime);
+      a.click();
+    }
+
+    btnDownloadPng.addEventListener('click', () => downloadStrip('image/png', 'png'));
+    btnDownloadJpg.addEventListener('click', () => downloadStrip('image/jpeg', 'jpg', 0.94));
+
+    btnShare.addEventListener('click', () => {
       if (!navigator.share) return;
       stripCanvas.toBlob(async blob => {
+        if (!blob) return;
         const file = new File([blob], 'da-booth.png', { type: 'image/png' });
         try {
           await navigator.share({ files: [file], title: 'D.A Booth Photo' });
         } catch (e) {}
-      });
+      }, 'image/png');
     });
 
+    // Bootstrap
+    initFilterGrid();
+    initPresetColors();
+    renderSavedTemplates();
+    syncControlsFromState();
     renderStrip();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderStrip());
+    }
   </script>
 </body>
 </html>
